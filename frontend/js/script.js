@@ -1,5 +1,5 @@
 // ===== NEW: backend address (change to your Render URL when deployed) =====
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://bangboost.onrender.com";
 
 // ===== NEW: helpers =====
 function showMessage(id, text) {
@@ -56,29 +56,21 @@ function openLogin() {
     console.log('login opened');
 }
 
-// ===== signup(): your comments kept, new code added where "add code here" was =====
-async function signup() {
-    // Check if passwords match
-    // if () {
-    //     document.getElementById("pw-warning").style.display = 'inline';
-    //     return
-    // }
+async function signup(event) {
+    event.preventDefault(); // stop the form from reloading the page
 
     document.getElementById("pw-warning").style.display = 'none';
 
-    // NEW: read the form values (rename ids to match your HTML)
-    const email = document.getElementById("signup-email").value;
-    const username = document.getElementById("signup-username").value;
-    const password = document.getElementById("signup-password").value;
-    const confirm = document.getElementById("signup-confirm").value;
+    const email = document.getElementById("s-email").value;
+    const username = document.getElementById("s-username").value;
+    const password = document.getElementById("s-password").value;
+    const confirm = document.getElementById("s-password-confirm").value;
 
-    // NEW: password match check
     if (password !== confirm) {
         document.getElementById("pw-warning").style.display = 'inline';
         return;
     }
 
-    // NEW: send to backend
     try {
         const data = await postJSON("/signup", { email, username, password });
         showMessage("signup-message", data.message);
@@ -87,16 +79,20 @@ async function signup() {
     }
 }
 
-// ===== NEW: login() =====
-async function login() {
-    const email = document.getElementById("login-email").value;
-    const password = document.getElementById("login-password").value;
+async function login(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("l-email").value;
+    const password = document.getElementById("l-password").value;
 
     try {
         const data = await postJSON("/login", { email, password });
         sessionStorage.setItem("access_token", data.access_token);
         sessionStorage.setItem("refresh_token", data.refresh_token);
         closePopup();
+        console.log("successful login???");
+        console.log("Logged in as: ", data.email);
+        console.log(data)
     } catch (err) {
         showMessage("login-message", err.message);
     }
