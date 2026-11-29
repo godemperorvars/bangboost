@@ -1,0 +1,2 @@
+- open backend folder in terminal
+- py -m uvicorn:main --reload
