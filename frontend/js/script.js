@@ -22,6 +22,47 @@ async function postJSON(path, body) {
 }
 
 // ===== YOUR EXISTING CODE (unchanged) =====
+function isLoggedin() {
+    document.getElementById("logout").style.display = 'none';
+
+    const display_LoggedIn = document.getElementById("user-container");
+    const display_LoggedOut = document.getElementById("btn-container");
+    const display_Username = document.getElementById("currUser");
+    const username = sessionStorage.getItem("current_user");
+    
+    if (username != null) {
+        display_Username.innerHTML = `<i class="material-icons">person</i> ${username} <i id="dropdownIcon" class="material-icons">arrow_drop_down</i>`;
+        display_LoggedOut.style.display = 'none';
+        display_LoggedIn.style.display = 'inherit';
+    }
+    else {
+        display_Username.textContent = '';
+        display_LoggedOut.style.display = 'inherit';
+        display_LoggedIn.style.display = 'none';
+    }
+}
+isLoggedin();
+
+function logout() {
+    sessionStorage.clear();
+    console.log("Logged out");
+    location.reload();
+}
+
+function showDropdown() {
+    const userOptions = document.getElementById("logout");
+    const dropdownIcon = document.getElementById("dropdownIcon");
+
+    if (userOptions.style.display === 'none') {
+        userOptions.style.display = 'inherit';
+        dropdownIcon.innerText = 'arrow_drop_up';
+    }
+    else {
+        userOptions.style.display = 'none';
+        dropdownIcon.innerText = 'arrow_drop_down';
+    }
+}
+
 function togglePasswordDisplay(field, self) {
     event.preventDefault(); // Prevents page refresh on click
     
@@ -89,6 +130,8 @@ async function login(event) {
         const data = await postJSON("/login", { email, password });
         sessionStorage.setItem("access_token", data.access_token);
         sessionStorage.setItem("refresh_token", data.refresh_token);
+        // Added this to show logged in user instead of the login/signup buttons
+        sessionStorage.setItem("current_user", data.username);
         closePopup();
         console.log("successful login???");
         console.log("Logged in as: ", data.email);
@@ -96,4 +139,8 @@ async function login(event) {
     } catch (err) {
         showMessage("login-message", err.message);
     }
+}
+
+async function sendMsg(event) {
+    event.preventDefault();
 }

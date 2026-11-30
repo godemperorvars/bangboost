@@ -1,15 +1,36 @@
+/* =============== FONTS =============== */
+@font-face {
+    font-family: 'Impact';
+    src: url('./fonts/impact.ttf');
+}
+
+@font-face {
+    font-family: 'InpinHongmengti';
+    src: url('./fonts/inpinhongmengti.ttf');
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'ABeeZee';
+    src: url('./fonts/ABeeZee-Regular.ttf');
+    font-weight: 400;
+}
+
+/* =============== STYLE =============== */
 * { box-sizing: content-box; }
 
 body {
-    background-color: rgb(29, 29, 29);
+    background-color: rgb(24, 24, 24);
     color: white;
     text-align: center;
     margin: 0;
     padding: 0;
+    font-weight: 400;
+    font-family: 'InpinHongmengti';
 }
 
 .content {
-    background-image: linear-gradient(to bottom, rgba(12, 12, 12, 0.5), rgba(0, 0, 0, 0.5));
+    background-image: linear-gradient(to bottom, rgba(12, 12, 12, 0.5), rgba(0, 0, 0, 0.75));
     margin: 0 10%;
     height: 95vh;
     border: 7px solid rgb(8, 8, 8);
@@ -27,9 +48,47 @@ nav {
     display: flex;
     position: fixed;
     text-align: left;
-    font-size: 1.5em;
     align-items: center;
     z-index: 1;
+    user-select: none;
+}
+
+nav h1 {
+    margin: 0;
+    font-family: 'Impact';
+    font-weight: 400;
+    font-style: italic;
+    line-height: 0.75em;
+    -webkit-text-stroke: 7px black;
+    paint-order: stroke fill;
+}
+
+h2 {
+    margin: 0 0 15px 0;
+    font-family: 'InpinHongmengti';
+    font-weight: 400;
+    user-select: none;
+}
+
+h4, .popup a, #pw-warning, #login-message, #signup-message {
+    margin: 15px 0;
+    font-family: 'InpinHongmengti';
+    font-weight: 400;
+    font-size: 0.75em;
+    user-select: none;
+}
+
+.popup a, #pw-warning {
+    margin: 5px 0 15px 0;
+    color: rgb(226, 100, 17);
+}
+
+.popup a:hover {
+    color: rgb(206, 228, 8);
+}
+
+#pw-warning {
+    display: none;
 }
 
 nav a:hover {
@@ -37,22 +96,72 @@ nav a:hover {
 }
 
 nav div {
+    width: auto;
     display: flex;
-    width: 50%;
-    padding-right: 10px;
-    justify-content: right;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     right: 0;
     position: fixed;
+    text-align: right;
+}
+
+#user-container {
+    background-color: rgb(51, 51, 51);
+    top: 0;
+    flex-direction: column;
+}
+
+#currUser, #logout {
+    background: none;
+    margin: 0;
+    padding: 14px;
+    border-radius: 0;
+    font-family: 'AbeeZee';
+    font-size: 1em;
+}
+
+#currUser .material-icons {
+    padding: 0;
+    line-height: 0;
+    vertical-align: middle;
+}
+
+#currUser:hover {
+    background-color: rgb(206, 228, 8);
+    margin: auto;
+    color: black;
+}
+
+#logout {
+    background-color: rgb(75, 75, 75);
+    display: none;
+    font-family: 'InpinHongmengti';
+    font-weight: 400;
+    font-size: 0.75em;
+}
+
+#logout .material-icons {
+    padding: 6px 10px;
+    line-height: 0;
+    vertical-align: middle;
+}
+
+#btn-container {
+    font-size: 1.5em;
+    display: none;
+    align-items: center;
+    margin-right: 10px;
 }
 
 button:not(.togglePasswordFilter), form input[type=submit] {
     padding: 5px 10px;
     margin: 0 5px;
-    font-size: .6em;
+    font-size: .5em;
     border-radius: 25px;
     border: 3px solid rgba(206, 228, 8, 0);
     color: white;
-    font-weight: 700;
+    font-family: 'InpinHongmengti';
+    font-weight: 400;
     transition: ease-in .1s;
 }
 
@@ -61,6 +170,17 @@ button:not(.togglePasswordFilter):hover, form input[type=submit]:hover {
     border-color: rgb(206, 228, 8);
 }
 
+.togglePasswordFilter {
+    background: none;
+    border: none;
+    font-family: 'InpinHongmengti';
+    color: rgb(226, 100, 17);
+}
+
+.togglePasswordFilter:hover {
+    cursor: pointer;
+}
+    
 #login, #l-submit {
     background-color: rgb(138, 138, 138);
 }
@@ -69,10 +189,58 @@ button:not(.togglePasswordFilter):hover, form input[type=submit]:hover {
     background-color: rgb(226, 100, 17);
 }
 
+#l-submit, #s-submit, form #login, form #signup {
+    font-size: 1em;
+}
+
 #close-popup {
     background-color: rgb(226, 22, 22);
     color: black;
     position: absolute;
+    margin: -10px;
+    padding: 2px 8px;
+    border: 2px solid black;
+    border-radius: 12px;
+    outline: 3px solid rgb(226, 22, 22);
+    align-self: flex-end;
+}
+
+#close-popup:hover {
+    background-color: rgb(206, 228, 8);
+    outline: 3px solid rgb(206, 228, 8);
+}
+
+#close-popup .material-icons {
+    font-size: 2em;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+form .align-left {
+    text-align: left;
+}
+
+form .align-left .stretch {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+form label {
+    font-size: 0.75em;
+    line-height: 2em;
+    user-select: none;
+}
+
+form input[type=email], form input[type=text], form input[type=password] {
+    background-color: rgb(8, 8, 8);
+    border: none;
+    border-radius: 7px;
+    padding: 7px;
+    margin-bottom: 5px;
+    color: white;
+    font-family: 'ABeeZee';
+    font-weight: 400;
 }
 
 a {
@@ -108,8 +276,90 @@ a {
     background-color: rgb(26, 26, 26);
     padding: 25px;
     border-radius: 10px;
+    display: flex;
+    flex-direction: column;
 }
 
-#pw-warning {
-    display: none;
+.popup hr {
+    width: 50%;
+    margin-top: 15px;
+    border: 1px solid rgb(51, 51, 51);
+}
+
+footer {
+    padding-top: 10px;
+    font-family: "ABeeZee";
+    font-style: italic;
+    font-size: 0.75em;
+    user-select: none;
+}
+
+footer span {
+    color: rgb(226, 100, 17);
+}
+
+/* CHATS */
+button { background-color:blue;  }
+
+#chatWindow {
+    background-color: aquamarine;
+    width: 100%;
+    height: 85%;
+    display: flex;
+    align-items: stretch;
+}
+
+#chatList {
+    background-color: green;
+    width: 25%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    align-items: flex-start;
+}
+
+#chatMain {
+    width: 75%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    align-items: flex-start;
+}
+
+#history {
+    background-color: darkslategray;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.msg_bot, .msg_user {
+    padding: 10px 15px;
+    border-radius: 20px;
+}
+
+.msg_bot {
+    background-color: white;
+    color: black;
+    align-self: flex-start;
+}
+
+.msg_user {
+    background-color: rgb(226, 100, 17);
+    align-self: flex-end;
+}
+
+#messageInput {
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+#send {
+    background-color: rgb(226, 100, 17);
+    align-self: flex-end;
 }
