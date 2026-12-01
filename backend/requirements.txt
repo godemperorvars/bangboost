@@ -2,4 +2,5 @@ fastapi
 uvicorn
 supabase
 python-dotenv
-anthropic
+pydantic
+groq
