@@ -77,6 +77,7 @@ function closePopup() {
     document.getElementById("popup-overlay").style.display = 'none';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
+    document.getElementById("popup-agentList").style.display = 'none';
 }
 
 function openSignup() {
@@ -84,6 +85,7 @@ function openSignup() {
     
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'inline';
+    document.getElementById("popup-agentList").style.display = 'none';
     
     console.log(overlay.style.display);
 }
@@ -93,8 +95,19 @@ function openLogin() {
     
     document.getElementById("popup-login").style.display = 'inline';
     document.getElementById("popup-signup").style.display = 'none';
+    document.getElementById("popup-agentList").style.display = 'none';
     
     console.log('login opened');
+}
+
+function openAgentList() {
+    document.getElementById("popup-overlay").style.display = 'flex';
+    
+    document.getElementById("popup-login").style.display = 'none';
+    document.getElementById("popup-signup").style.display = 'none';
+    document.getElementById("popup-agentList").style.display = 'inline';
+    
+    console.log('agent list opened');
 }
 
 async function signup(event) {
@@ -142,5 +155,9 @@ async function login(event) {
 }
 
 async function sendMsg(event) {
+    event.preventDefault();
+}
+
+async function updateList(event) {
     event.preventDefault();
 }
