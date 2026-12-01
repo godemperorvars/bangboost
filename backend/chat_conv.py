@@ -106,6 +106,19 @@ def apply_import(user_id: str, imported: dict[int, tuple[int, int]]):
             .eq("user_id", user_id).in_("character_id", list(stale)).execute()
         )
 
+def get_current_user(authorization: str = Header(...)):
+    token = authorization.removeprefix("Bearer ")
+    try:
+        return supabase.auth.get_user(token).user
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+def get_optional_user(authorization: str | None = Header(default=None)):
+    if not authorization:
+        return None
+    return get_current_user(authorization)
+
+MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 
 @router.post("/roster/import")
 async def import_roster(body: HoyolabImport, user=Depends(get_current_user)):
@@ -164,19 +177,6 @@ def format_roster(owned: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def get_current_user(authorization: str = Header(...)):
-    token = authorization.removeprefix("Bearer ")
-    try:
-        return supabase.auth.get_user(token).user
-    except Exception:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-
-def get_optional_user(authorization: str | None = Header(default=None)):
-    if not authorization:
-        return None
-    return get_current_user(authorization)
-
-MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 
 MAX_HISTORY = 20  # messages sent to the AI each time
 
