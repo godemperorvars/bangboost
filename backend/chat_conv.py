@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 from datetime import datetime, timezone
 
-from anthropic import Anthropic
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
