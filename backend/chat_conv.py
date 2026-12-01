@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import time
 from collections import defaultdict, deque
 from typing import Literal
-
+import logging
 from fastapi import Request
 
 from dotenv import load_dotenv
@@ -133,6 +133,7 @@ def chat(body: ChatRequest, user=Depends(get_current_user)):
             messages=[system_msg] + messages,
         )
     except Exception:
+        logging.exception("Groq call failed")   # full error goes to the logs
         raise HTTPException(status_code=502, detail="AI service error, try again.")
 
     answer = reply.choices[0].message.content
