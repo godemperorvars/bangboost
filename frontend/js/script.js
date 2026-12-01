@@ -359,11 +359,8 @@ async function signup(event) {
             sessionStorage.setItem("refresh_token", data.refresh_token);
             sessionStorage.setItem("current_user", data.username || username);
             isLoggedin();
-<<<<<<< HEAD
             loadHistory();
             showMessage("signup-message", "");
-=======
->>>>>>> f490527332126a24f6733eed4d1c49f645584819
             closePopup();
         } else {
             showMessage("signup-message", data.message);
@@ -389,13 +386,10 @@ async function login(event) {
         sessionStorage.setItem("access_token", data.access_token);
         sessionStorage.setItem("refresh_token", data.refresh_token);
         sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
-<<<<<<< HEAD
         isLoggedin();
         loadHistory();
         showMessage("login-message", "");
-=======
-        isLoggedin();   // swap the buttons for the account button
->>>>>>> f490527332126a24f6733eed4d1c49f645584819
+   // swap the buttons for the account button
         closePopup();
     } catch (err) {
         showMessage("login-message", err.message);
