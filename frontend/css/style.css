@@ -363,3 +363,10 @@ button { background-color:blue;  }
     background-color: rgb(226, 100, 17);
     align-self: flex-end;
 }
+
+/* logged out: show Log in / Sign up, hide the account area */
+#user-container { display: none; }
+
+/* logged in: the reverse */
+body.logged-in #user-container { display: flex; }
+body.logged-in #btn-container { display: none; }

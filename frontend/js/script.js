@@ -31,7 +31,8 @@ function isLoggedin() {
     const username = sessionStorage.getItem("current_user");
     
     if (username != null) {
-        display_Username.innerHTML = `<i class="material-icons">person</i> ${username} <i id="dropdownIcon" class="material-icons">arrow_drop_down</i>`;
+        display_Username.innerHTML = `<i class="material-icons">person</i> <span id="currUserName"></span> <i id="dropdownIcon" class="material-icons">arrow_drop_down</i>`;
+        document.getElementById("currUserName").textContent = username;
         display_LoggedOut.style.display = 'none';
         display_LoggedIn.style.display = 'inherit';
     }
@@ -84,8 +85,6 @@ function openSignup() {
     
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'inline';
-    
-    console.log(overlay.style.display);
 }
 
 function openLogin() {
@@ -114,7 +113,15 @@ async function signup(event) {
 
     try {
         const data = await postJSON("/signup", { email, username, password });
-        showMessage("signup-message", data.message);
+        if (data.logged_in) {
+            sessionStorage.setItem("access_token", data.access_token);
+            sessionStorage.setItem("refresh_token", data.refresh_token);
+            sessionStorage.setItem("current_user", data.username || username);
+            isLoggedin();
+            closePopup();
+        } else {
+            showMessage("signup-message", data.message);
+        }
     } catch (err) {
         showMessage("signup-message", err.message);
     }
@@ -130,12 +137,9 @@ async function login(event) {
         const data = await postJSON("/login", { email, password });
         sessionStorage.setItem("access_token", data.access_token);
         sessionStorage.setItem("refresh_token", data.refresh_token);
-        // Added this to show logged in user instead of the login/signup buttons
-        sessionStorage.setItem("current_user", data.username);
+        sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
+        isLoggedin();   // swap the buttons for the account button
         closePopup();
-        console.log("successful login???");
-        console.log("Logged in as: ", data.email);
-        console.log(data)
     } catch (err) {
         showMessage("login-message", err.message);
     }

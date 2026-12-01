@@ -52,11 +52,20 @@ def signup(body: SignupRequest):
     except AuthApiError as e:
         raise HTTPException(status_code=400, detail=e.message)
 
-    # With email confirmation on, there is no session until the user clicks the email link.
-    confirmed = res.session is not None
+    # No session means the email still has to be confirmed.
+    if res.session is None:
+        return {
+            "logged_in": False,
+            "message": "Account created. Check your email to confirm it, then log in.",
+        }
+
     return {
-        "message": "Account created!" if confirmed
-        else "Account created. Check your email to confirm it, then log in.",
+        "logged_in": True,
+        "message": "Account created!",
+        "username": display_name(res.user),
+        "email": res.user.email,
+        "access_token": res.session.access_token,
+        "refresh_token": res.session.refresh_token,
     }
 
 
@@ -72,11 +81,16 @@ def login(body: LoginRequest):
         raise HTTPException(status_code=401, detail=e.message)
 
     return {
-        "user_id": res.user.id,
+        "username": display_name(res.user),
         "email": res.user.email,
         "access_token": res.session.access_token,
         "refresh_token": res.session.refresh_token,
     }
+
+
+def display_name(user):
+    meta = user.user_metadata or {}
+    return meta.get("username") or (user.email or "").split("@")[0]
 
 class ChangeUsernameRequest(BaseModel):
     username: str
