@@ -24,8 +24,13 @@ async function postJSON(path, body) {
 }
 
 // ===== YOUR EXISTING CODE (unchanged) =====
+function getCurrPage() {
+    let url = window.location.href.split('/');
+    return url[url.length-1];
+}
+
 function isLoggedin() {
-    document.getElementById("logout").style.display = 'none';
+    document.getElementById("dropdownMenu").style.display = 'none';
 
     const display_LoggedIn = document.getElementById("user-container");
     const display_LoggedOut = document.getElementById("btn-container");
@@ -42,6 +47,8 @@ function isLoggedin() {
         display_Username.textContent = '';
         display_LoggedOut.style.display = 'inherit';
         display_LoggedIn.style.display = 'none';
+
+        if (getCurrPage() == ('settings.html' || 'settings')) location.replace("/");
     }
 }
 isLoggedin();
@@ -53,7 +60,7 @@ function logout() {
 }
 
 function showDropdown() {
-    const userOptions = document.getElementById("logout");
+    const userOptions = document.getElementById("dropdownMenu");
     const dropdownIcon = document.getElementById("dropdownIcon");
 
     if (userOptions.style.display === 'none') {
@@ -398,6 +405,34 @@ async function login(event) {
     }
 }
 
+async function updateInfo(event) {
+    event.preventDefault();
+
+    const username = document.getElementById("c-username").value;
+    const email = document.getElementById("c-email").value;
+    const passwordOld = document.getElementById("c-password-old").value;
+    const passwordNew = document.getElementById("c-password-new").value;
+    const confirm = document.getElementById("c-password-new-confirm").value;
+    
+    try {
+        const data = await postJSON("/login", { email, password });
+        sessionStorage.setItem("access_token", data.access_token);
+        sessionStorage.setItem("refresh_token", data.refresh_token);
+        sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
+    } catch (err) {
+        showMessage("edit-message", err.message);
+    } finally {
+        document.getElementById("editInfo").style.display = 'none';
+        document.getElementById("change-msg").style.display = 'block';
+        setLoading("c-submit", false, "", "Update info");
+    }
+}
+
+function openEdit() {
+    document.getElementById("editInfo").style.display = 'block';
+    console.log("enabled user detail editing");
+}
+
 // Calls a backend route with the logged-in user's token
 async function apiFetch(path, options = {}) {
     const res = await fetch(`${API_URL}${path}`, {
@@ -444,6 +479,7 @@ async function loadHistory() {
     } catch (err) {
         addMessage("assistant", err.message);
     }
+
 }
 
 async function sendMsg(event) {

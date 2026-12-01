@@ -4,14 +4,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
         <link rel="stylesheet" href="./css/style.css"/>
-        <title>BangBoost</title>
+        <title>Chat | BangBoost</title>
     </head>
     <body>
         <nav>
             <a href="index.html"><h1>BangBoost</h1></a>
             <div id="user-container">
                 <button id="currUser" onclick="showDropdown()">USERNAME</button>
-                <button id="logout" onclick="logout()">Log out <i id="dropdownIcon" class="material-icons">exit_to_app</i></button>
+                <section id="dropdownMenu">
+                    <button id="settings" onclick="window.location.href='settings.html'"><i id="dropdownIcon" class="material-icons">settings</i> User setttings</button>
+                    <button id="logout" onclick="logout()"><i id="dropdownIcon" class="material-icons">exit_to_app</i> Log out</button>
+                </section>
             </div>
             <div id="btn-container">
                 <button id="login" onclick="openLogin()">Log in</button>
@@ -101,7 +104,7 @@
                         <p class="msg_user">This is a test message. This is a test message. This is a test message. This is a test message. This is a test message. This is a test message. This is a test message. This is a test message.</p>
                     </section>
                     <section id="userInput">
-                        <button id="agentList" onclick="openAgentList()">AGENTS</button>
+                        <button id="agentList" onclick="openAgentList()">Agents</button>
                         <form id="messageInput" onsubmit="sendMsg(event)">
                             <input type="text" id="msgBox" placeholder="Enter message" required>
                             <input type="submit" id="send" value="Send">

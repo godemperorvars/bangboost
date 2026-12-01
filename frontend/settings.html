@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
+        <link rel="stylesheet" href="./css/style.css"/>
+        <title>User Settings | BangBoost</title>
+    </head>
+    <body>
+        <nav>
+            <a href="index.html"><h1>BangBoost</h1></a>
+            <div id="user-container">
+                <button id="currUser" onclick="showDropdown()">USERNAME</button>
+                <section id="dropdownMenu">
+                    <button id="settings" onclick="window.location.href='settings.html'"><i id="dropdownIcon" class="material-icons">settings</i> User setttings</button>
+                    <button id="logout" onclick="logout()"><i id="dropdownIcon" class="material-icons">exit_to_app</i> Log out</button>
+                </section>
+            </div>
+            <div id="btn-container"></div>
+        </nav>
+        <div class="content">
+            <div id="settingsWindow">
+                <h2>User Settings</h2>
+                <p class="userDetails">
+                    Username: <span id="user-un">TEST</span><br/>
+                    Email: <span id="user-email">TEST</span><br/>
+                    Password: <span id="user-pw">TEST</span><br/>
+                    <button type="button" class="openEdit" onclick="openEdit()">Edit details</button>
+                    <h3 id="change-msg">Details changed successfully</h3>
+                </p>
+                <form id="editInfo" onsubmit="updateInfo(event)">
+                    <h3>Edit User Settings</h3>
+                    <section class="align-left">
+                        <label for="c-username">Change username</label>
+                        <section class="stretch-full">
+                            <input type="text" id="c-username" placeholder="New username">
+                        </section>
+                        <label for="c-email">Change email</label>
+                        <section class="stretch-full">
+                            <input type="email" id="c-email" placeholder="New email">
+                        </section>
+                        <label for="c-password-old">Current password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="c-password-old" placeholder="Current password">
+                            <button type="button" class="togglePasswordFilter" id="c-pwo-toggle" onclick="togglePasswordDisplay('c-password-old', 'c-pwo-toggle')">Show</button>
+                        </section>
+                        <label for="c-password-new">New password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="c-password-new" placeholder="New password">
+                            <button type="button" class="togglePasswordFilter" id="c-pwn-toggle" onclick="togglePasswordDisplay('c-password-new', 'c-pwn-toggle')">Show</button>
+                        </section>
+                        <label for="c-password-new-confirm">Confirm new password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="c-password-new-confirm" placeholder="Confirm new password">
+                            <button type="button" class="togglePasswordFilter" id="c-pwcn-toggle" onclick="togglePasswordDisplay('c-password-new-confirm', 'c-pwnc-toggle')">Show</button>
+                        </section>
+                    </section>
+                    <p id="edit-message"></p>
+                    <input type="submit" id="c-submit" value="Update info"><br/>
+                </form>
+            </div>
+        </div>
+        <footer>
+            BangBoost, a project by <span>The Autobots</span>, 2026
+        </footer>
+        <script src="./js/script.js"></script>
+    </body>
+</html>
