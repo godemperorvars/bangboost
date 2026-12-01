@@ -38,7 +38,6 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
 }
 
 nav {
@@ -63,11 +62,21 @@ nav h1 {
     paint-order: stroke fill;
 }
 
+h1 {
+    margin-bottom: 0;
+}
+
 h2 {
     margin: 0 0 15px 0;
     font-family: 'InpinHongmengti';
     font-weight: 400;
     user-select: none;
+}
+
+h3:not(#chatName) {
+    margin: 0 auto 25px;
+    font-weight: 400;
+    color: rgb(226, 100, 17);
 }
 
 h4, .popup a, #pw-warning, #login-message, #signup-message {
@@ -111,10 +120,10 @@ nav div {
     flex-direction: column;
 }
 
-#currUser, #logout {
+#currUser {
     background: none;
     margin: 0;
-    padding: 14px;
+    padding: 15px;
     border-radius: 0;
     font-family: 'AbeeZee';
     font-size: 1em;
@@ -132,28 +141,46 @@ nav div {
     color: black;
 }
 
-#logout {
+#dropdownMenu {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+#dropdownMenu button {
     background-color: rgb(75, 75, 75);
-    display: none;
+    display: flex;
+    margin: 0;
+    padding: 15px;
+    border-radius: 0;
     font-family: 'InpinHongmengti';
     font-weight: 400;
     font-size: 0.75em;
 }
 
-#logout .material-icons {
-    padding: 6px 10px;
+#settings:hover {
+    background-color: rgb(206, 228, 8);
+    color: black;
+}
+
+#logout:hover {
+    background-color: rgb(226, 22, 22);
+    border-color: rgb(226, 22, 22);
+}
+
+#dropdownMenu button .material-icons {
+    margin: 8px 10px 8px 0;
     line-height: 0;
     vertical-align: middle;
 }
 
 #btn-container {
     font-size: 1.5em;
-    display: none;
     align-items: center;
     margin-right: 10px;
 }
 
-button:not(.togglePasswordFilter), form input[type=submit] {
+button:not(.togglePasswordFilter, .openEdit), form input[type=submit] {
     padding: 5px 10px;
     margin: 0 5px;
     font-size: .5em;
@@ -170,26 +197,31 @@ button:not(.togglePasswordFilter):hover, form input[type=submit]:hover {
     border-color: rgb(206, 228, 8);
 }
 
-.togglePasswordFilter {
+.togglePasswordFilter, .openEdit {
     background: none;
     border: none;
     font-family: 'InpinHongmengti';
     color: rgb(226, 100, 17);
+    transition: ease-in .1s;
 }
 
-.togglePasswordFilter:hover {
+.togglePasswordFilter:hover, .openEdit:hover {
     cursor: pointer;
+}
+
+.openEdit:hover {
+    color: rgb(206, 228, 8);
 }
     
 #login, #l-submit {
     background-color: rgb(138, 138, 138);
 }
 
-#signup, #s-submit, #al-update {
+#signup, #s-submit, #c-submit, #al-update {
     background-color: rgb(226, 100, 17);
 }
 
-#l-submit, #s-submit, form #login, form #signup, #al-update {
+#l-submit, #s-submit, #c-submit, form #login, form #signup, #al-update {
     font-size: 1em;
 }
 
@@ -201,9 +233,9 @@ button:not(.togglePasswordFilter):hover, form input[type=submit]:hover {
     right: 12px;
     z-index: 5;
     margin: 0;
-    padding: 2px 4px 2px 10px;
+    padding: 2px 10px 2px 7px;
     border: 2px solid black;
-    border-radius: 25px 25px 25px 75px;
+    border-radius: 50px 15px 75px 50px;
     outline: 3px solid rgb(226, 22, 22);
     align-self: flex-end;
 }
@@ -227,6 +259,17 @@ form .align-left .stretch {
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+form .align-left .stretch-full {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+form .align-left .stretch-full input {
+    width: 100%;
 }
 
 form label {
@@ -257,6 +300,7 @@ a {
     padding: 10px 25px;
     border-radius: 50px;
     font-size: 1.5em;
+    align-self: center;
 }
 
 .start:hover {
@@ -303,6 +347,45 @@ footer span {
     color: rgb(226, 100, 17);
 }
 
+/* USER SETTINGS */
+#settingsWindow {
+    width: 100%;
+    height: 75%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+#settingsWindow h2{
+    width: 100%;
+}
+
+#editInfo {
+    background-color: rgb(26, 26, 26);
+    width: 50%;
+    border: 15px solid rgb(26, 26, 26);
+    border-radius: 15px;
+    outline: 3px solid rgb(51, 51, 51);
+    display: none;
+    align-self: center;
+}
+
+#change-msg {
+    display: none;
+}
+
+.userDetails {
+    width: 50%;
+    align-self: center;
+    text-align: left;
+    line-height: 2em;
+}
+
+#user-un, #user-email, #user-pw {
+    font-weight: 400;
+    color: rgb(226, 100, 17);
+}
+
 /* CHATS */
 #popup-agentList {
     display: none;
@@ -310,10 +393,17 @@ footer span {
 
 #agentList {
     background-color: rgb(75, 75, 75);
+    margin-left: 15px;
+    font-size: 0.8em;
+}
+
+#agentList:hover {
+    background-color: rgb(206, 228, 8);
+    color: black;
 }
 
 #chatWindow {
-    background-color: rgb(24, 24, 24);
+    background-color: rgb(28, 28, 28);
     width: 100%;
     height: 85%;
     display: flex;
@@ -333,7 +423,6 @@ footer span {
     background-color: black;
     margin: 0;
     padding: 5px 15px 0;
-    /* border-bottom: 1px solid; */
     align-self: stretch;
     text-align: left;
     font-weight: 400;
@@ -342,7 +431,7 @@ footer span {
 }
 
 #chatHeader hr {
-    border: 1px solid rgb(24, 24, 24);
+    border: 1px solid rgb(28, 28, 28);
 }
 
 #chatName {
@@ -355,8 +444,7 @@ footer span {
 }
 
 #history {
-    /* background-color: darkslategray; */
-    background-image: linear-gradient(to top, rgb(24, 24, 24), rgb(0, 0, 0));
+    background-image: linear-gradient(to top, rgb(28, 28, 28), rgb(0, 0, 0));
     width: 100%;
     height: 100%;
     display: flex;
@@ -425,12 +513,6 @@ footer span {
     color: black;
 }
 
-.msg_bot, .msg_user {
-    white-space: pre-wrap;
-}
-
-#popup-agentList { display: none; }
-#popup-agentList { max-height: 70vh; overflow-y: auto; }
 /* logged out: show Log in / Sign up, hide the account area */
 #user-container { display: none; }
 
