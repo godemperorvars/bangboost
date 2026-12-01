@@ -433,3 +433,239 @@ footer span {
 /* logged in: the reverse */
 body.logged-in #user-container { display: flex; }
 body.logged-in #btn-container { display: none; }
+
+
+/* AGENT PICKER */
+#popup-agentList {
+    width: min(900px, 82vw);
+    max-height: 78vh;
+    flex-direction: column;
+    text-align: left;
+    overflow-y: auto;
+    scrollbar-color: rgb(226, 100, 17) rgb(8, 8, 8);
+}
+
+.agent-toolbar {
+    background-color: rgb(26, 26, 26);
+    padding: 0 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.agent-toolbar h2 {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+#agentSearch {
+    flex: 1;
+    min-width: 160px;
+    margin: 0;
+}
+
+#agentCount {
+    color: rgb(206, 228, 8);
+    font-family: 'ABeeZee';
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
+.agent-toolbar button {
+    background-color: rgb(75, 75, 75);
+    font-size: 0.7em;
+    margin: 0;
+    padding: 7px 12px;
+}
+
+.agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+    padding: 4px 2px 12px;
+}
+
+.agent-card {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+
+.agent-card[hidden] {
+    display: none;
+}
+
+.agent-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.agent-frame {
+    box-sizing: border-box;
+    background-color: rgb(8, 8, 8);
+    border: 3px solid rgb(51, 51, 51);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: ease-in .1s;
+}
+
+.agent-card:hover .agent-frame {
+    border-color: rgb(226, 100, 17);
+    transform: translateY(-2px);
+}
+
+.agent-card input:focus-visible + .agent-frame {
+    border-color: white;
+}
+
+.agent-card input:checked + .agent-frame {
+    border-color: rgb(206, 228, 8);
+    box-shadow: 0 0 12px rgba(206, 228, 8, 0.35);
+}
+
+.agent-portrait {
+    aspect-ratio: 1 / 1;
+    background-image: linear-gradient(to bottom, rgb(51, 51, 51), rgb(12, 12, 12));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.agent-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    position: absolute;
+    inset: 0;
+}
+
+.agent-initials {
+    color: rgb(90, 90, 90);
+    font-family: 'Impact';
+    font-size: 2em;
+}
+
+.agent-rarity, .agent-attr {
+    color: black;
+    border-radius: 6px;
+    font-family: 'ABeeZee';
+    font-weight: 700;
+    line-height: 1;
+    position: absolute;
+    z-index: 1;
+}
+
+.agent-rarity {
+    top: 5px;
+    left: 5px;
+    padding: 3px 6px;
+    font-size: 0.7em;
+}
+
+.agent-attr {
+    bottom: 5px;
+    left: 5px;
+    padding: 3px 6px;
+    font-size: 0.55em;
+}
+
+.agent-check {
+    background-color: rgb(206, 228, 8);
+    color: black;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 1;
+}
+
+.agent-check .material-icons {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.agent-card input:checked + .agent-frame .agent-check {
+    display: flex;
+}
+
+.agent-meta {
+    box-sizing: border-box;
+    min-height: 2.9em;
+    padding: 6px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.7em;
+    line-height: 1.2;
+}
+
+.agent-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#agentGridEmpty {
+    display: none;
+    text-align: center;
+    font-size: 0.8em;
+}
+
+#hoyolab-import {
+    margin: 5px 0 10px;
+    font-size: 0.75em;
+}
+
+#hoyolab-import summary {
+    cursor: pointer;
+    user-select: none;
+}
+
+#hoyolab-import input[type=text], #hoyolab-import input[type=password] {
+    margin: 8px 8px 0 0;
+}
+
+#hoyolab-import button {
+    font-size: 1em;
+    background-color: rgb(75, 75, 75);
+}
+
+.agent-footer {
+    background-color: rgb(26, 26, 26);
+    padding-top: 8px;
+    text-align: center;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+}
+
+#agentlist-message {
+    display: none;
+    margin: 0 0 8px;
+    font-family: 'InpinHongmengti';
+    font-size: 0.75em;
+    color: rgb(206, 228, 8);
+}
+
+@media (max-width: 600px) {
+    #popup-agentList { width: 90vw; }
+    .agent-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+}
