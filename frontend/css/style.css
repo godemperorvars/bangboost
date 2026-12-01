@@ -421,6 +421,12 @@ footer span {
     color: black;
 }
 
+.msg_bot, .msg_user {
+    white-space: pre-wrap;
+}
+
+#popup-agentList { display: none; }
+#popup-agentList { max-height: 70vh; overflow-y: auto; }
 /* logged out: show Log in / Sign up, hide the account area */
 #user-container { display: none; }
 
