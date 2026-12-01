@@ -83,6 +83,7 @@ function hideAgentList() {
 
 function closePopup() {
     hideAgentList();
+    document.querySelector("#popup-overlay .popup").classList.remove("agent-popup");
     document.getElementById("popup-overlay").style.display = 'none';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
@@ -120,11 +121,12 @@ function agentInitials(name) {
 }
 
 function agentImageSources(name) {
-    const wiki = name.replace(/ /g, "_");
-    return [
-        `./img/agents/${agentSlug(name)}.png`,
-        `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/Agent_${encodeURIComponent(wiki)}_Icon.png`,
-    ];
+    // These are the same Agent Icon thumbnails used by the official HoYoverse
+    // character roster. The wiki's Agent Icons category mirrors those official
+    // site assets, so the browser can load them directly without local downloads.
+    const officialIconFile = `Agent ${name} Icon.png`;
+    const onlineIcon = `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/${encodeURIComponent(officialIconFile)}`;
+    return [onlineIcon];
 }
 
 function buildAgentCard(agent, index) {
@@ -166,6 +168,9 @@ function buildAgentCard(agent, index) {
         } else {
             img.remove();
         }
+    });
+    img.addEventListener("load", () => {
+        initials.style.visibility = "hidden";
     });
     img.src = sources[0];
     portrait.appendChild(img);
@@ -246,6 +251,7 @@ async function openAgentList() {
     const loggedIn = !!sessionStorage.getItem("access_token");
 
     document.getElementById("popup-overlay").style.display = 'flex';
+    document.querySelector("#popup-overlay .popup").classList.add("agent-popup");
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
     form.style.display = 'flex';
@@ -308,6 +314,7 @@ async function updateList(event) {
 }
 
 function openSignup() {
+    document.querySelector("#popup-overlay .popup").classList.remove("agent-popup");
     document.getElementById("popup-overlay").style.display = 'flex';
     
     document.getElementById("popup-login").style.display = 'none';
@@ -317,6 +324,7 @@ function openSignup() {
 }
 
 function openLogin() {
+    document.querySelector("#popup-overlay .popup").classList.remove("agent-popup");
     document.getElementById("popup-overlay").style.display = 'flex';
     
     document.getElementById("popup-login").style.display = 'inline';
