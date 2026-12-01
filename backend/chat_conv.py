@@ -67,7 +67,7 @@ def get_optional_user(authorization: str | None = Header(default=None)):
         return None
     return get_current_user(authorization)
 
-MODEL = "llama-3.3-70b-versatile"
+MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 
 MAX_HISTORY = 20  # messages sent to the AI each time
 
@@ -128,15 +128,16 @@ def chat(body: ChatRequest, user=Depends(get_current_user)):
     try:
         reply = groq_client.chat.completions.create(
             model=MODEL,
-            max_tokens=1024,
+            max_tokens=2048,
             temperature=0.3,
             messages=[system_msg] + messages,
         )
+    
     except Exception:
         logging.exception("Groq call failed")   # full error goes to the logs
         raise HTTPException(status_code=502, detail="AI service error, try again.")
 
-    answer = reply.choices[0].message.content
+    answer = reply.choices[0].message.content or "Sorry, I couldn't generate an answer. Please try again."
 
     # 5. Save both messages, then bump the conversation
     supabase.table("messages").insert([
