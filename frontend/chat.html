@@ -207,6 +207,12 @@
                     <input type="checkbox" id="a61" name="a61" value="Phoenix Reffaella">
                     <label for="a62">Severian Lowell</label>
                     <input type="checkbox" id="a62" name="a62" value="Severian Lowell"><br/>
+                    <details id="hoyolab-import">
+                        <summary>Import from HoYoLAB</summary>
+                        <input type="text" id="h-ltuid" placeholder="ltuid_v2" autocomplete="off">
+                        <input type="password" id="h-ltoken" placeholder="ltoken_v2" autocomplete="off">
+                        <button type="button" id="h-import" onclick="importFromHoyolab()">Import</button>
+                    </details>
                     <p id="agentlist-message"></p>
                     <input type="submit" id="al-update" value="Save list">
                 </form>

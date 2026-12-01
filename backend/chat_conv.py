@@ -8,6 +8,12 @@ from typing import Literal
 import logging
 from fastapi import Request
 
+import asyncio
+import re
+
+import genshin
+
+
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -35,6 +41,109 @@ Ignore gear and W-Engines. If the roster can't make a good team,
 or the data doesn't say enough to judge, say so instead of guessing.
 Never recommend an agent the player doesn't own."""
 
+# ---------- HoYoLAB import ----------
+
+# HoYoLAB shortens a few names in ways the general matching can't guess
+ALIASES = {
+    "rina": "Alexandrina Sebastiane",
+    "nekomata": "Nekomiya Mana",
+    "lucy": "Luciana de Montefio",
+}
+
+
+def _norm(s: str) -> str:
+    s = s.lower().replace("&", " ")
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def match_catalog_name(raw: str, catalog: dict[str, int]) -> str | None:
+    """Turn a HoYoLAB agent name into the exact name used in the characters table."""
+    key = _norm(raw)
+    if not key:
+        return None
+
+    target = ALIASES.get(key)
+    if target in catalog:
+        return target
+
+    names = {n: _norm(n) for n in catalog}
+    hits = [n for n, nn in names.items() if nn == key]                     # exact
+    if not hits:
+        hits = [n for n, nn in names.items() if nn.startswith(key + " ")]  # "Ellen" -> "Ellen Joe"
+    if not hits:
+        words = set(key.split())                                           # "Lycaon" -> "Von Lycaon"
+        hits = [n for n, nn in names.items() if words <= set(nn.split())]
+    return hits[0] if len(hits) == 1 else None   # ambiguous or unknown -> no match
+
+
+class HoyolabImport(BaseModel):
+    ltuid_v2: str = Field(min_length=1, max_length=32)
+    ltoken_v2: str = Field(min_length=1, max_length=4000)
+
+
+def load_catalog() -> dict[str, int]:
+    rows = supabase.table("characters").select("id, name").execute().data
+    return {r["name"]: r["id"] for r in rows}
+
+
+def apply_import(user_id: str, imported: dict[int, tuple[int, int]]):
+    """imported: character_id -> (level, mindscape). Replaces the user's roster."""
+    existing = {
+        r["character_id"]
+        for r in supabase.table("user_characters")
+        .select("character_id").eq("user_id", user_id).execute().data
+    }
+    rows = [
+        {"user_id": user_id, "character_id": cid, "level": lvl, "mindscape": ms}
+        for cid, (lvl, ms) in imported.items()
+    ]
+    supabase.table("user_characters").upsert(rows, on_conflict="user_id,character_id").execute()
+
+    stale = existing - set(imported)
+    if stale:
+        (
+            supabase.table("user_characters").delete()
+            .eq("user_id", user_id).in_("character_id", list(stale)).execute()
+        )
+
+
+@router.post("/roster/import")
+async def import_roster(body: HoyolabImport, user=Depends(get_current_user)):
+    cookies = {"ltuid_v2": body.ltuid_v2.strip(), "ltoken_v2": body.ltoken_v2.strip()}
+    try:
+        client = genshin.Client(cookies, game=genshin.Game.ZZZ)
+        agents = await client.get_zzz_agents()
+    except genshin.errors.InvalidCookies:
+        raise HTTPException(status_code=400, detail="HoYoLAB rejected those cookies. They may be wrong or expired.")
+    except Exception as e:
+        logging.error("HoYoLAB import failed: %s", type(e).__name__)   # never log the cookies
+        raise HTTPException(status_code=502, detail="Could not read your HoYoLAB data. Try again later.")
+
+    catalog = await asyncio.to_thread(load_catalog)
+
+    imported: dict[int, tuple[int, int]] = {}
+    names: list[str] = []
+    unmatched: list[str] = []
+
+    for a in agents:
+        candidates = [getattr(a, "full_name", None), getattr(a, "name", None)]
+        canonical = next(
+            (m for m in (match_catalog_name(c, catalog) for c in candidates if c) if m), None
+        )
+        if not canonical:
+            unmatched.append(str(getattr(a, "name", "?")))
+            continue
+        level = max(1, min(60, int(getattr(a, "level", 1) or 1)))
+        mindscape = max(0, min(6, int(getattr(a, "rank", 0) or 0)))
+        imported[catalog[canonical]] = (level, mindscape)
+        names.append(canonical)
+
+    if not imported:   # never wipe a roster because of an empty or failed read
+        raise HTTPException(status_code=400, detail="No agents were found on that HoYoLAB account.")
+
+    await asyncio.to_thread(apply_import, user.id, imported)
+
+    return {"imported": len(imported), "agents": names, "unmatched": unmatched}
 
 def format_roster(owned: list[dict]) -> str:
     lines = []

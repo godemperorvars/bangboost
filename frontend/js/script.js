@@ -314,4 +314,44 @@ async function sendMsg(event) {
     }
 }
 
+async function importFromHoyolab() {
+    if (!sessionStorage.getItem("access_token")) {
+        openLogin();                       // guests need an account to save a roster
+        return;
+    }
+
+    const ltuid_v2 = document.getElementById("h-ltuid").value.trim();
+    const ltoken_v2 = document.getElementById("h-ltoken").value.trim();
+    if (!ltuid_v2 || !ltoken_v2) {
+        showMessage("agentlist-message", "Enter both cookie values.");
+        return;
+    }
+
+    const btn = document.getElementById("h-import");
+    btn.disabled = true;
+    showMessage("agentlist-message", "Importing...");
+
+    try {
+        const data = await apiFetch("/roster/import", {
+            method: "POST",
+            body: JSON.stringify({ ltuid_v2, ltoken_v2 }),
+        });
+        if (data) {
+            const owned = new Set(data.agents);
+            agentCheckboxes().forEach((cb) => { cb.checked = owned.has(cb.value); });
+
+            let msg = `Imported ${data.imported} agents.`;
+            if (data.unmatched.length) {
+                msg += ` Not recognised: ${data.unmatched.join(", ")}.`;
+            }
+            showMessage("agentlist-message", msg);
+        }
+    } catch (err) {
+        showMessage("agentlist-message", err.message);
+    } finally {
+        document.getElementById("h-ltoken").value = "";   // don't leave the token sitting in the page
+        btn.disabled = false;
+    }
+}
+
 loadHistory();
