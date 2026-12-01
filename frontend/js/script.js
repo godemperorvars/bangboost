@@ -125,7 +125,7 @@ function agentImageSources(name) {
     const fileName = `Agent ${name} Icon.png`;
     return [
         `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/${encodeURIComponent(fileName)}`,
-        `./img/agents/${agentSlug(name)}.png`,
+        // `./img/agents/${agentSlug(name)}.png`,
     ];
 }
 
