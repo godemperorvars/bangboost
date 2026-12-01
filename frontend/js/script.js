@@ -93,6 +93,152 @@ function agentCheckboxes() {
     return document.querySelectorAll('#popup-agentList input[type="checkbox"]');
 }
 
+const AGENTS = [["Alexandrina Sebastiane", "S", "Electric", "Support"], ["Anby Demara", "A", "Electric", "Stun"], ["Anton Ivanov", "A", "Electric", "Attack"], ["Ben Bigger", "A", "Fire", "Defense"], ["Billy Kid", "A", "Physical", "Attack"], ["Corin Wickes", "A", "Physical", "Attack"], ["Ellen Joe", "S", "Ice", "Attack"], ["Grace Howard", "S", "Electric", "Anomaly"], ["Koleda Belobog", "S", "Fire", "Stun"], ["Luciana de Montefio", "A", "Fire", "Support"], ["Nekomiya Mana", "S", "Physical", "Attack"], ["Nicole Demara", "A", "Ether", "Support"], ["Piper Wheel", "A", "Physical", "Anomaly"], ["Soldier 11", "S", "Fire", "Attack"], ["Soukaku", "A", "Ice", "Support"], ["Von Lycaon", "S", "Ice", "Stun"], ["Zhu Yuan", "S", "Ether", "Attack"], ["Qingyi", "S", "Electric", "Stun"], ["Jane Doe", "S", "Physical", "Anomaly"], ["Seth Lowell", "A", "Electric", "Defense"], ["Caesar King", "S", "Physical", "Defense"], ["Burnice White", "S", "Fire", "Anomaly"], ["Tsukishiro Yanagi", "S", "Electric", "Anomaly"], ["Lighter", "S", "Fire", "Stun"], ["Asaba Harumasa", "S", "Electric", "Attack"], ["Hoshimi Miyabi", "S", "Frost", "Anomaly"], ["Astra Yao", "S", "Ether", "Support"], ["Evelyn Chevalier", "S", "Fire", "Attack"], ["Pulchra Fellini", "A", "Physical", "Stun"], ["Soldier 0 - Anby", "S", "Electric", "Attack"], ["Trigger", "S", "Electric", "Stun"], ["Vivian Banshee", "S", "Ether", "Anomaly"], ["Hugo Vlad", "S", "Ice", "Attack"], ["Pan Yinhu", "A", "Physical", "Defense"], ["Yixuan", "S", "Auric Ink", "Rupture"], ["Ju Fufu", "S", "Fire", "Stun"], ["Ukinami Yuzuha", "S", "Physical", "Support"], ["Alice Thymefield", "S", "Physical", "Anomaly"], ["Seed", "S", "Electric", "Attack"], ["Orphie Magnusson & Magus", "S", "Fire", "Attack"], ["Komano Manato", "A", "Fire", "Rupture"], ["Lucia Elowen", "S", "Ether", "Support"], ["Yidhari Murphy", "S", "Ice", "Rupture"], ["Dialyn", "S", "Physical", "Stun"], ["Banyue", "S", "Fire", "Rupture"], ["Ye Shunguang", "S", "Honed Edge", "Attack"], ["Zhao", "S", "Ice", "Defense"], ["Sunna", "S", "Physical", "Support"], ["Aria", "S", "Ether", "Anomaly"], ["Nangong Yu", "S", "Ether", "Stun"], ["Cissia", "S", "Electric", "Attack"], ["Promeia", "S", "Ice", "Anomaly"], ["Starlight - Billy Kid", "S", "Physical", "Rupture"], ["Pyrois", "I", "Ether", "Attack"], ["Velina Airgid", "S", "Wind", "Anomaly"], ["Norma Hollowell", "S", "Fire", "Stun"], ["Remielle Dan", "S", "Lumiflux", "Anomaly"], ["Sigrid de L'Azur", "S", "Ice", "Attack"], ["Claret Flint", "S", "Electric", "Armorer"], ["Roxy Ifrita Pryce", "S", "Wind", "Stun"], ["Phoenix Reffaella", "S", "Fire", "Anomaly"], ["Severian Lowell", "S", "Wind", "Attack"]];
+
+const ELEMENT_COLORS = {
+    "Physical": "#f2c94c",
+    "Fire": "#ff6a3d",
+    "Ice": "#7fdcff",
+    "Electric": "#4ea8ff",
+    "Ether": "#ff6fc0",
+    "Frost": "#a8ecff",
+    "Auric Ink": "#d4af37",
+    "Honed Edge": "#d9d9d9",
+    "Wind": "#5be0a8",
+    "Lumiflux": "#b98cff",
+};
+
+const RARITY_COLORS = { "S": "#f2b632", "A": "#a56bff", "I": "#9a9a9a" };
+
+function agentSlug(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function agentInitials(name) {
+    return name.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).slice(0, 2)
+        .map((w) => w.replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase()).join("");
+}
+
+function agentImageSources(name) {
+    const wiki = name.replace(/ /g, "_");
+    return [
+        `./img/agents/${agentSlug(name)}.png`,
+        `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/Agent_${encodeURIComponent(wiki)}_Icon.png`,
+    ];
+}
+
+function buildAgentCard(agent, index) {
+    const [name, rarity, attribute, specialty] = agent;
+
+    const label = document.createElement("label");
+    label.className = "agent-card";
+    label.dataset.name = name.toLowerCase();
+    label.title = `${name} - ${attribute} ${specialty}`;
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = `a${index + 1}`;
+    input.name = `a${index + 1}`;
+    input.value = name;
+    input.addEventListener("change", updateAgentCount);
+
+    const frame = document.createElement("div");
+    frame.className = "agent-frame";
+
+    const portrait = document.createElement("div");
+    portrait.className = "agent-portrait";
+
+    const initials = document.createElement("span");
+    initials.className = "agent-initials";
+    initials.textContent = agentInitials(name);
+    portrait.appendChild(initials);
+
+    const sources = agentImageSources(name);
+    const img = document.createElement("img");
+    img.alt = name;
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    let tried = 0;
+    img.addEventListener("error", () => {
+        tried += 1;
+        if (tried < sources.length) {
+            img.src = sources[tried];
+        } else {
+            img.remove();
+        }
+    });
+    img.src = sources[0];
+    portrait.appendChild(img);
+
+    const rarityTag = document.createElement("span");
+    rarityTag.className = "agent-rarity";
+    rarityTag.textContent = rarity === "I" ? "I" : rarity;
+    rarityTag.style.backgroundColor = RARITY_COLORS[rarity] || RARITY_COLORS.A;
+    portrait.appendChild(rarityTag);
+
+    const attrTag = document.createElement("span");
+    attrTag.className = "agent-attr";
+    attrTag.textContent = attribute;
+    attrTag.style.backgroundColor = ELEMENT_COLORS[attribute] || "#cccccc";
+    portrait.appendChild(attrTag);
+
+    const check = document.createElement("span");
+    check.className = "agent-check";
+    check.innerHTML = '<i class="material-icons">check</i>';
+    portrait.appendChild(check);
+
+    const meta = document.createElement("div");
+    meta.className = "agent-meta";
+    const nameEl = document.createElement("span");
+    nameEl.className = "agent-name";
+    nameEl.textContent = name;
+    meta.appendChild(nameEl);
+
+    frame.appendChild(portrait);
+    frame.appendChild(meta);
+    label.appendChild(input);
+    label.appendChild(frame);
+    return label;
+}
+
+function renderAgentGrid() {
+    const grid = document.getElementById("agentGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    AGENTS.forEach((agent, i) => grid.appendChild(buildAgentCard(agent, i)));
+    updateAgentCount();
+}
+
+function updateAgentCount() {
+    const el = document.getElementById("agentCount");
+    if (!el) return;
+    const n = Array.from(agentCheckboxes()).filter((cb) => cb.checked).length;
+    el.textContent = `${n} / ${AGENTS.length} selected`;
+}
+
+function filterAgents() {
+    const box = document.getElementById("agentSearch");
+    const q = box ? box.value.trim().toLowerCase() : "";
+    let shown = 0;
+    document.querySelectorAll("#agentGrid .agent-card").forEach((card) => {
+        const match = !q || card.dataset.name.includes(q);
+        card.hidden = !match;
+        if (match) shown += 1;
+    });
+    const empty = document.getElementById("agentGridEmpty");
+    if (empty) empty.style.display = shown === 0 ? "block" : "none";
+}
+
+function selectAllAgents() {
+    document.querySelectorAll("#agentGrid .agent-card:not([hidden]) input").forEach((cb) => { cb.checked = true; });
+    updateAgentCount();
+}
+
+function clearAllAgents() {
+    agentCheckboxes().forEach((cb) => { cb.checked = false; });
+    updateAgentCount();
+}
+
 async function openAgentList() {
     const form = document.getElementById("popup-agentList");
     if (!form) return;
@@ -102,12 +248,15 @@ async function openAgentList() {
     document.getElementById("popup-overlay").style.display = 'flex';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
-    form.style.display = 'block';
+    form.style.display = 'flex';
 
     // guests: the save button becomes a login prompt
     document.getElementById("al-update").value =
         loggedIn ? "Save list" : "Log in to save roster";
     document.getElementById("agentlist-message").textContent = "";
+    document.getElementById("agentSearch").value = "";
+    filterAgents();
+    updateAgentCount();
 
     if (!loggedIn) return;
 
@@ -117,10 +266,13 @@ async function openAgentList() {
         if (!data) return;
         const owned = new Set(data.agents);
         agentCheckboxes().forEach((cb) => { cb.checked = owned.has(cb.value); });
+        updateAgentCount();
     } catch (err) {
         showMessage("agentlist-message", err.message);
     }
 }
+
+renderAgentGrid();
 
 
 async function updateList(event) {
@@ -162,7 +314,6 @@ function openSignup() {
     document.getElementById("popup-signup").style.display = 'inline';
     document.getElementById("popup-agentList").style.display = 'none';
     
-    console.log(overlay.style.display);
 }
 
 function openLogin() {
@@ -173,16 +324,6 @@ function openLogin() {
     document.getElementById("popup-agentList").style.display = 'none';
     
     console.log('login opened');
-}
-
-function openAgentList() {
-    document.getElementById("popup-overlay").style.display = 'flex';
-    
-    document.getElementById("popup-login").style.display = 'none';
-    document.getElementById("popup-signup").style.display = 'none';
-    document.getElementById("popup-agentList").style.display = 'inline';
-    
-    console.log('agent list opened');
 }
 
 async function signup(event) {
@@ -339,6 +480,7 @@ async function importFromHoyolab() {
         if (data) {
             const owned = new Set(data.agents);
             agentCheckboxes().forEach((cb) => { cb.checked = owned.has(cb.value); });
+            updateAgentCount();
 
             let msg = `Imported ${data.imported} agents.`;
             if (data.unmatched.length) {
