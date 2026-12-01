@@ -1,20 +1,89 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
         <link rel="stylesheet" href="./css/style.css"/>
         <title>BangBoost</title>
     </head>
     <body>
         <nav>
-            <a href="index.html">BangBoost</a>
+            <a href="index.html"><h1>BangBoost</h1></a>
+            <div id="user-container">
+                <button id="currUser" onclick="showDropdown()">USERNAME</button>
+                <button id="logout" onclick="logout()">Log out <i id="dropdownIcon" class="material-icons">exit_to_app</i></button>
+            </div>
             <div id="btn-container">
                 <button id="login" onclick="openLogin()">Log in</button>
                 <button id="signup" onclick="openSignup()">Sign up</button>
             </div>
         </nav>
-        <div class="content">
-            chat
+        <div id="popup-overlay">
+            <div class="popup">
+                <button id="close-popup" onclick="closePopup()"><i class="material-icons">close</i></button>
+                <form id="popup-login" onsubmit="login(event)">
+                    <h2>Log In</h2>
+                    <section class="align-left">
+                        <section class="stretch">
+                            <label for="l-email">Email</label>
+                            <input type="email" id="l-email" placeholder="Email" required>
+                        </section>
+                        <label for="l-password">Password</label><br/>
+                        <input type="password" id="l-password" placeholder="Password" required>
+                        <button type="button" class="togglePasswordFilter" id="l-pw-toggle" onclick="togglePasswordDisplay('l-password', 'l-pw-toggle')">Show</button><br/>
+                        <a id="forgotPassword" href="">Forgot password?</a><br/><!-- Non-functional -->
+                    </section>
+                    <p id="login-message"></p>
+                    <input type="submit" id="l-submit" value="Log in"><br/>
+                    <hr>
+                    <h4>No account?</h4>
+                    <button type="button" id="signup" onclick="openSignup()">Sign up</button>
+                </form>
+                <form id="popup-signup" onsubmit="signup(event)">
+                    <h2>Sign Up</h2>
+                    <section class="align-left">
+                        <section class="stretch">
+                            <label for="s-email">Email</label>
+                            <input type="email" id="s-email" placeholder="Email" required>
+                            <label for="s-username">Username</label>
+                            <input type="text" id="s-username" placeholder="Username" required>
+                        </section>
+                        <label for="s-password">Password</label><br/>
+                        <input type="password" id="s-password" placeholder="Password" required>
+                        <button type="button" class="togglePasswordFilter" id="s-pw-toggle" onclick="togglePasswordDisplay('s-password', 's-pw-toggle')">Show</button><br/>
+                        <label for="s-password-confirm">Confirm Password</label><br/>
+                        <input type="password" id="s-password-confirm" placeholder="Password" required>
+                        <button type="button" class="togglePasswordFilter" id="s-pwc-toggle" onclick="togglePasswordDisplay('s-password-confirm', 's-pwc-toggle')">Show</button>
+                        <p id="pw-warning">Passwords do not match</p>
+                    </section>
+                    <p id="signup-message"></p>
+                    <input type="submit" id="s-submit" value="Sign Up"><br/>
+                    <hr>
+                    <h4>Already have an account?</h4>
+                    <button type="button" id="login" onclick="openLogin()">Log in</button>
+                </form>
+            </div>
         </div>
+        <div class="content">
+            <div id="chatWindow">
+                <section id="chatList">
+                    <button onclick="openChat()">TEST CHAT</button>
+                </section>
+                <section id="chatMain">
+                    <div id="history">
+                        <p class="msg_bot">Test message</p>
+                        <p class="msg_user">Test message</p>
+                    </div>
+                    <form id="messageInput" onsubmit="sendMsg(event)">
+                        <input type="text" id="msg" placeholder="Enter message" required>
+                        <input type="submit" id="send" value="Send">
+                    </form>
+                </section>
+            </div>
+        </div>
+        <footer>
+            BangBoost, a project by <span>The Autobots</span>, 2026
+        </footer>
         <script src="./js/script.js"></script>
     </body>
 </html>
