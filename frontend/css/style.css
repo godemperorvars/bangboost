@@ -410,8 +410,6 @@ footer span {
     margin-left: 0;
     margin-right: 10px;
     padding: 10px 15px 10px 10px;
-    /* position: relative; */
-    /* right: 0; */
     float: right;
     font-size: 1em;
     font-weight: 400;
@@ -422,3 +420,10 @@ footer span {
     border: none;
     color: black;
 }
+
+/* logged out: show Log in / Sign up, hide the account area */
+#user-container { display: none; }
+
+/* logged in: the reverse */
+body.logged-in #user-container { display: flex; }
+body.logged-in #btn-container { display: none; }

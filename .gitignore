@@ -1,2 +1,6 @@
 .env
 tasks.txt
+runsteps.txt
+test.html
+frontend/css/roster.css
+frontend/js/roster.js

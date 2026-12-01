@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from supabase import create_client
 from supabase_auth.errors import AuthApiError
@@ -13,13 +13,21 @@ router = APIRouter()
 
 # log in
 # res = supabase.auth.sign_in_with_password({
-#     "email": "customarycomrade@gmail.com",
+#     "email": "example@gmail.com",
 #     "password": "strong-password",
 # })
 def new_client():
     # New client per request, so one user's session never leaks into another's.
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
 
+admin = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+
+def get_current_user(authorization: str = Header(...)):
+    token = authorization.removeprefix("Bearer ")
+    try:
+        return new_client().auth.get_user(token).user
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
 
 class SignupRequest(BaseModel):
     email: str
@@ -44,11 +52,20 @@ def signup(body: SignupRequest):
     except AuthApiError as e:
         raise HTTPException(status_code=400, detail=e.message)
 
-    # With email confirmation on, there is no session until the user clicks the email link.
-    confirmed = res.session is not None
+    # No session means the email still has to be confirmed.
+    if res.session is None:
+        return {
+            "logged_in": False,
+            "message": "Account created. Check your email to confirm it, then log in.",
+        }
+
     return {
-        "message": "Account created!" if confirmed
-        else "Account created. Check your email to confirm it, then log in.",
+        "logged_in": True,
+        "message": "Account created!",
+        "username": display_name(res.user),
+        "email": res.user.email,
+        "access_token": res.session.access_token,
+        "refresh_token": res.session.refresh_token,
     }
 
 
@@ -64,8 +81,55 @@ def login(body: LoginRequest):
         raise HTTPException(status_code=401, detail=e.message)
 
     return {
-        "user_id": res.user.id,
+        "username": display_name(res.user),
         "email": res.user.email,
         "access_token": res.session.access_token,
         "refresh_token": res.session.refresh_token,
     }
+
+
+def display_name(user):
+    meta = user.user_metadata or {}
+    return meta.get("username") or (user.email or "").split("@")[0]
+
+class ChangeUsernameRequest(BaseModel):
+    username: str
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@router.put("/account/username")
+def change_username(body: ChangeUsernameRequest, user=Depends(get_current_user)):
+    username = body.username.strip()
+    if not 3 <= len(username) <= 30:
+        raise HTTPException(status_code=400, detail="Username must be 3-30 characters.")
+    try:
+        admin.auth.admin.update_user_by_id(
+            user.id, {"user_metadata": {"username": username}}
+        )
+    except AuthApiError as e:
+        raise HTTPException(status_code=400, detail=e.message)
+    return {"message": "Username updated.", "username": username}
+
+
+@router.put("/account/password")
+def change_password(body: ChangePasswordRequest, user=Depends(get_current_user)):
+    if body.new_password == body.current_password:
+        raise HTTPException(status_code=400, detail="New password must be different.")
+
+    # Re-check the current password so a stolen token alone can't change it.
+    try:
+        new_client().auth.sign_in_with_password(
+            {"email": user.email, "password": body.current_password}
+        )
+    except AuthApiError:
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+
+    try:
+        admin.auth.admin.update_user_by_id(user.id, {"password": body.new_password})
+    except AuthApiError as e:
+        raise HTTPException(status_code=400, detail=e.message)
+    return {"message": "Password updated."}
