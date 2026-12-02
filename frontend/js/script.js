@@ -185,11 +185,13 @@ function buildAgentCard(agent, index) {
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
     let tried = 0;
+    img.addEventListener("load", () => { initials.style.display = "none"; });
     img.addEventListener("error", () => {
         tried += 1;
         if (tried < sources.length) {
             img.src = sources[tried];
         } else {
+            console.warn("No image found for", name, "- expected", sources[0]);
             img.remove();
         }
     });
