@@ -419,6 +419,16 @@ function setLoading(buttonId, isLoading, loadingText, normalText) {
     btn.value = isLoading ? loadingText : normalText;
 }
 
+function validatePassword(password) {
+    const problems = [];
+    if (password.length < 8) {
+        problems.push("Password must be at least 8 characters.");
+    }
+    if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
+        problems.push("Password must have at least 1 letter and 1 number.");
+    }
+    return problems;
+}
 async function signup(event) {
     event.preventDefault(); // stop the form from reloading the page
 
@@ -432,6 +442,12 @@ async function signup(event) {
     if (password !== confirm) {
         document.getElementById("pw-warning").style.display = 'inline';
         return;
+    }
+
+    const problems = passwordProblems(password);
+    if (problems.length > 0) {
+        showMessage("signup-message", problems.join(" "));
+        return;   // stop here: the backend is never called
     }
 
     setLoading("s-submit", true, "Signing up...", "Sign Up");
