@@ -79,7 +79,7 @@ h3:not(#chatName) {
     color: rgb(226, 100, 17);
 }
 
-h4, .popup a, #pw-warning, #login-message, #signup-message {
+h4, .popup a, #pw-warning, #login-message, #signup-message, #forgot-message {
     margin: 15px 0;
     font-family: 'InpinHongmengti';
     font-weight: 400;
@@ -217,11 +217,11 @@ button:not(.togglePasswordFilter):hover, form input[type=submit]:hover {
     background-color: rgb(138, 138, 138);
 }
 
-#signup, #s-submit, #c-submit, #al-update {
+#signup, #s-submit, #c-submit, #al-update, #f-submit, #f-back {
     background-color: rgb(226, 100, 17);
 }
 
-#l-submit, #s-submit, #c-submit, form #login, form #signup, #al-update {
+#l-submit, #s-submit, #c-submit, form #login, form #signup, #al-update, #f-submit, form #f-back {
     font-size: 1em;
 }
 

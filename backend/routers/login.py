@@ -6,7 +6,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
-from supabase import create_client
+from supabase import ClientOptions, create_client
 from supabase_auth.errors import AuthApiError
 
 load_dotenv(Path(__file__).parent / ".env")
@@ -121,7 +121,14 @@ def forgot_password(body: ForgotRequest):
     if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(status_code=400, detail="Enter a valid email address.")
     try:
-        new_client().auth.reset_password_for_email(email, {"redirect_to": RESET_REDIRECT_URL})
+        # Must be the "implicit" flow: the default (pkce) needs a code verifier that only lives
+        # inside the client that sent the email, and we create a fresh client per request.
+        client = create_client(
+            os.environ["SUPABASE_URL"],
+            os.environ["SUPABASE_KEY"],
+            options=ClientOptions(flow_type="implicit"),
+        )
+        client.auth.reset_password_for_email(email, {"redirect_to": RESET_REDIRECT_URL})
     except AuthApiError as e:
         if getattr(e, "status", None) == 429:
             raise HTTPException(status_code=429, detail="Too many requests. Try again in a few minutes.")
