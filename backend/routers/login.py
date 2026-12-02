@@ -1,10 +1,11 @@
 import logging
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from supabase import create_client
 from supabase_auth.errors import AuthApiError
 
@@ -116,42 +117,6 @@ def sync_profile_username(user_id: str, username: str):
         logging.warning("profiles update skipped: %s", type(e).__name__)
 
 
-class AccountUpdate(BaseModel):
-    """Everything the settings form can change, in one request."""
-    current_password: str = Field(min_length=1, max_length=200)
-    username: str | None = Field(default=None, min_length=3, max_length=30)
-    email: str | None = Field(default=None, max_length=254, pattern=EMAIL_PATTERN)
-    new_password: str | None = Field(default=None, min_length=6, max_length=200)
-
-
-@router.patch("/account")
-def update_account(body: AccountUpdate, user=Depends(get_current_user)):
-    if not (body.username or body.email or body.new_password):
-        raise HTTPException(status_code=400, detail="Nothing to change.")
-    verify_password(user, body.current_password)
-
-    attrs: dict = {}
-    username = display_name(user)
-    if body.username:
-        username = body.username.strip()
-        attrs["user_metadata"] = {**(user.user_metadata or {}), "username": username}
-    if body.email and body.email.strip().lower() != (user.email or "").lower():
-        attrs["email"] = body.email.strip().lower()
-        attrs["email_confirm"] = True   # they just proved ownership with their password
-    if body.new_password:
-        attrs["password"] = body.new_password
-
-    try:
-        admin.auth.admin.update_user_by_id(user.id, attrs)
-    except AuthApiError as e:
-        raise HTTPException(status_code=400, detail=e.message)
-
-    if body.username:
-        sync_profile_username(user.id, username)
-    return {"username": username}
-
-
-# --- one-field-at-a-time versions (same checks) ---
 
 class ChangeUsernameRequest(BaseModel):
     username: str
@@ -186,7 +151,7 @@ def change_username(body: ChangeUsernameRequest, user=Depends(get_current_user))
 @router.put("/account/email")
 def change_email(body: ChangeEmailRequest, user=Depends(get_current_user)):
     email = body.email.strip().lower()
-    if "@" not in email or len(email) > 254:
+    if len(email) > 254 or not re.match(EMAIL_PATTERN, email):
         raise HTTPException(status_code=400, detail="Enter a valid email address.")
     verify_password(user, body.current_password)
     try:
@@ -199,6 +164,8 @@ def change_email(body: ChangeEmailRequest, user=Depends(get_current_user)):
 
 @router.put("/account/password")
 def change_password(body: ChangePasswordRequest, user=Depends(get_current_user)):
+    if not 6 <= len(body.new_password) <= 200:
+        raise HTTPException(status_code=400, detail="New password must be 6-200 characters.")
     if body.new_password == body.current_password:
         raise HTTPException(status_code=400, detail="New password must be different.")
     verify_password(user, body.current_password)

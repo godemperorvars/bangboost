@@ -31,7 +31,7 @@ MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 MAX_HISTORY = 20  # messages sent to the AI each time
 
 SYSTEM_PROMPT = """You are a team-building assistant for Zenless Zone Zero.
-If the user asks about anything else, answer that you are limited to teambuilding
+You are only limited to answering prompts related to teambuilding advice.
 Recommend teams using ONLY the agents in the player's roster below.
 The roster below is exactly the set of agents the player owns. Do not ask which agents they own.
 Use each agent's attribute, specialty, faction, tags, and notes to judge synergy.
@@ -43,7 +43,7 @@ Never recommend an agent the player doesn't own.
 Format: reply in short Markdown. Give the best team first as a bulleted list
 ("- **Agent** (role): one-line reason"), then at most one alternative.
 Do not use tables, headings, emoji, or step-by-step turn walkthroughs.
-Keep the whole answer under about 250 words unless the player asks for detail."""
+Keep the whole answer under about 200 words unless the player asks for detail."""
 
 
 # ============================================================
@@ -233,6 +233,13 @@ def chat_history(user=Depends(get_current_user)):
     )
     msgs.reverse()
     return msgs
+
+
+@router.delete("/chat/history")
+def clear_chat_history(user=Depends(get_current_user)):
+    """Delete this user's messages. The (single) conversation row stays."""
+    supabase.table("messages").delete().eq("user_id", user.id).execute()
+    return {"message": "Chat history cleared."}
 
 
 # ============================================================

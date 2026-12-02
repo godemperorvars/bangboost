@@ -24,40 +24,72 @@
                 <p class="userDetails">
                     Username: <span id="user-un">Loading...</span><br/>
                     Email: <span id="user-email">Loading...</span><br/>
-                    Password: <span id="user-pw">Loading...</span><br/>
-                    <button type="button" class="openEdit" onclick="openEdit()">Edit details</button>
-                    <h3 id="change-msg">Details changed successfully</h3>
+                    Password: <span id="user-pw">Loading...</span>
                 </p>
-                <form id="editInfo" onsubmit="updateInfo(event)">
-                    <h3>Edit User Settings</h3>
+
+                <form class="settingsBox" id="form-username" onsubmit="updateUsername(event)">
+                    <h3>Change username</h3>
                     <section class="align-left">
-                        <label for="c-username">Change username</label>
+                        <label for="u-username">New username</label>
                         <section class="stretch-full">
-                            <input type="text" id="c-username" placeholder="New username">
+                            <input type="text" id="u-username" placeholder="New username" minlength="3" maxlength="30" required>
                         </section>
-                        <label for="c-email">Change email</label>
+                        <label for="u-password">Current password</label>
                         <section class="stretch-full">
-                            <input type="email" id="c-email" placeholder="New email">
-                        </section>
-                        <label for="c-password-old">Current password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-old" placeholder="Current password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwo-toggle" onclick="togglePasswordDisplay('c-password-old', 'c-pwo-toggle')">Show</button>
-                        </section>
-                        <label for="c-password-new">New password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-new" placeholder="New password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwn-toggle" onclick="togglePasswordDisplay('c-password-new', 'c-pwn-toggle')">Show</button>
-                        </section>
-                        <label for="c-password-new-confirm">Confirm new password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-new-confirm" placeholder="Confirm new password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwcn-toggle" onclick="togglePasswordDisplay('c-password-new-confirm', 'c-pwcn-toggle')">Show</button>
+                            <input type="password" id="u-password" placeholder="Current password" required>
+                            <button type="button" class="togglePasswordFilter" id="u-pw-toggle" onclick="togglePasswordDisplay('u-password', 'u-pw-toggle')">Show</button>
                         </section>
                     </section>
-                    <p id="edit-message"></p>
-                    <input type="submit" id="c-submit" value="Update info"><br/>
+                    <p id="u-message"></p>
+                    <input type="submit" id="u-submit" value="Update username">
                 </form>
+
+                <form class="settingsBox" id="form-email" onsubmit="updateEmail(event)">
+                    <h3>Change email</h3>
+                    <section class="align-left">
+                        <label for="e-email">New email</label>
+                        <section class="stretch-full">
+                            <input type="email" id="e-email" placeholder="New email" required>
+                        </section>
+                        <label for="e-password">Current password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="e-password" placeholder="Current password" required>
+                            <button type="button" class="togglePasswordFilter" id="e-pw-toggle" onclick="togglePasswordDisplay('e-password', 'e-pw-toggle')">Show</button>
+                        </section>
+                    </section>
+                    <p id="e-message"></p>
+                    <input type="submit" id="e-submit" value="Update email">
+                </form>
+
+                <form class="settingsBox" id="form-password" onsubmit="updatePassword(event)">
+                    <h3>Change password</h3>
+                    <section class="align-left">
+                        <label for="p-old">Current password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="p-old" placeholder="Current password" required>
+                            <button type="button" class="togglePasswordFilter" id="p-old-toggle" onclick="togglePasswordDisplay('p-old', 'p-old-toggle')">Show</button>
+                        </section>
+                        <label for="p-new">New password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="p-new" placeholder="New password" required>
+                            <button type="button" class="togglePasswordFilter" id="p-new-toggle" onclick="togglePasswordDisplay('p-new', 'p-new-toggle')">Show</button>
+                        </section>
+                        <label for="p-confirm">Confirm new password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="p-confirm" placeholder="Confirm new password" required>
+                            <button type="button" class="togglePasswordFilter" id="p-confirm-toggle" onclick="togglePasswordDisplay('p-confirm', 'p-confirm-toggle')">Show</button>
+                        </section>
+                    </section>
+                    <p id="p-message"></p>
+                    <input type="submit" id="p-submit" value="Update password">
+                </form>
+
+                <section class="settingsBox" id="box-history">
+                    <h3>Chat history</h3>
+                    <p>Deletes every message in your saved conversation. This can't be undone.</p>
+                    <button type="button" id="clear-btn" onclick="clearHistory()">Clear chat history</button>
+                    <p id="clear-message"></p>
+                </section>
             </div>
         </div>
         <footer>

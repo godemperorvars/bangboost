@@ -442,58 +442,81 @@ async function loadSettings() {
     }
 }
 
-function openEdit() {
-    document.getElementById("editInfo").style.display = 'block';
-    document.getElementById("change-msg").style.display = 'none';
-    document.getElementById("edit-message").textContent = "";
-}
-
-async function updateInfo(event) {
-    event.preventDefault();
-
-    const username = document.getElementById("c-username").value.trim();
-    const email = document.getElementById("c-email").value.trim();
-    const current = document.getElementById("c-password-old").value;
-    const newPw = document.getElementById("c-password-new").value;
-    const confirm = document.getElementById("c-password-new-confirm").value;
-
-    if (!username && !email && !newPw) {
-        showMessage("edit-message", "Fill in at least one thing to change.");
-        return;
-    }
-    if (!current) {
-        showMessage("edit-message", "Enter your current password to save changes.");
-        return;
-    }
-    if (newPw && newPw !== confirm) {
-        showMessage("edit-message", "New passwords do not match.");
-        return;
-    }
-
-    const body = { current_password: current };
-    if (username) body.username = username;
-    if (email) body.email = email;
-    if (newPw) body.new_password = newPw;
-
-    const btn = document.getElementById("c-submit");
+// One settings box = one request. Shows the result in the box's own message line.
+async function submitSetting({ button, message, path, method = "PUT", body, onDone }) {
+    const btn = document.getElementById(button);
     btn.disabled = true;
-    showMessage("edit-message", "Saving...");
+    showMessage(message, "Saving...");
     try {
-        const data = await apiFetch("/account", { method: "PATCH", body: JSON.stringify(body) });
+        const data = await apiFetch(path, { method, body: JSON.stringify(body) });
         if (!data) return;
-        sessionStorage.setItem("current_user", data.username);
-        isLoggedin();
-        loadSettings();
-        ["c-username", "c-email", "c-password-old", "c-password-new", "c-password-new-confirm"]
-            .forEach((id) => { document.getElementById(id).value = ""; });
-        document.getElementById("edit-message").textContent = "";
-        document.getElementById("editInfo").style.display = 'none';
-        document.getElementById("change-msg").style.display = 'block';
+        showMessage(message, data.message || "Saved.");
+        if (onDone) onDone(data);
     } catch (err) {
-        showMessage("edit-message", err.message);
+        showMessage(message, err.message);
     } finally {
         btn.disabled = false;
     }
+}
+
+function clearFields(ids) {
+    ids.forEach((id) => { document.getElementById(id).value = ""; });
+}
+
+function updateUsername(event) {
+    event.preventDefault();
+    return submitSetting({
+        button: "u-submit", message: "u-message", path: "/account/username",
+        body: {
+            username: document.getElementById("u-username").value.trim(),
+            current_password: document.getElementById("u-password").value,
+        },
+        onDone: (data) => {
+            sessionStorage.setItem("current_user", data.username);
+            isLoggedin();
+            loadSettings();
+            clearFields(["u-username", "u-password"]);
+        },
+    });
+}
+
+function updateEmail(event) {
+    event.preventDefault();
+    return submitSetting({
+        button: "e-submit", message: "e-message", path: "/account/email",
+        body: {
+            email: document.getElementById("e-email").value.trim(),
+            current_password: document.getElementById("e-password").value,
+        },
+        onDone: () => {
+            loadSettings();
+            clearFields(["e-email", "e-password"]);
+        },
+    });
+}
+
+function updatePassword(event) {
+    event.preventDefault();
+    const oldPw = document.getElementById("p-old").value;
+    const newPw = document.getElementById("p-new").value;
+    const confirmPw = document.getElementById("p-confirm").value;
+    if (newPw !== confirmPw) {
+        showMessage("p-message", "New passwords do not match.");
+        return;
+    }
+    return submitSetting({
+        button: "p-submit", message: "p-message", path: "/account/password",
+        body: { current_password: oldPw, new_password: newPw },
+        onDone: () => clearFields(["p-old", "p-new", "p-confirm"]),
+    });
+}
+
+async function clearHistory() {
+    if (!confirm("Delete your whole chat history? This can't be undone.")) return;
+    await submitSetting({
+        button: "clear-btn", message: "clear-message",
+        path: "/chat/history", method: "DELETE",
+    });
 }
 
 // Calls a backend route; sends the login token only when there is one
