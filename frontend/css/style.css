@@ -769,34 +769,81 @@ body.logged-in #btn-container { display: none; }
     #popup-agentList { width: 90vw; }
     .agent-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 }
+
+/* =============== SETTINGS PAGE =============== */
+/* Page is at least one screen tall, so the footer always sits at the very bottom */
 body.settings-page {
-    --btn-bg: #f2b632;
-    --btn-text: #111111;
-    --btn-hover: #ffd266;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
-/* the main area grows to fill the page, so the dark box reaches the footer */
-body.settings-page .content { flex: 1 0 auto; height: auto !important; min-height: 0 !important; box-sizing: border-box; }
-body.settings-page #settingsWindow { height: auto !important; min-height: 0 !important; margin-bottom: 2rem; }
-/* footer sits at the bottom, never in the middle of the UI */
-body.settings-page footer { margin-top: auto; position: static !important; flex-shrink: 0; width: 100%; box-sizing: border-box; }
 
-body.settings-page .settingsBox { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; }
-/* action buttons: solid colour with dark text so the label is always readable */
+/* The dark box: starts below the fixed nav, grows with its content,
+   and stretches down to the footer */
+body.settings-page .content {
+    flex: 1 0 auto;
+    height: auto;
+    justify-content: flex-start;
+    margin-top: 72px;              /* clears the fixed nav bar */
+    margin-bottom: 10px;
+}
+
+body.settings-page #settingsWindow {
+    height: auto;
+    padding: 20px 0 30px;
+}
+
+body.settings-page footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-bottom: 10px;
+}
+
+/* Details at the top and the form boxes share the same centered column */
+body.settings-page .userDetails,
+body.settings-page .settingsBox {
+    width: 50%;
+    min-width: 320px;
+    box-sizing: border-box;
+    align-self: center;
+}
+
+body.settings-page .settingsBox {
+    margin: 0 0 1.5rem;
+    padding: 15px 20px;
+    background-color: rgb(26, 26, 26);
+    border: 1px solid rgb(51, 51, 51);
+    border-radius: 15px;
+}
+
+body.settings-page .settingsBox h3 { margin-top: 0; color: rgb(226, 100, 17); }
+body.settings-page .settingsBox p:empty { display: none; }
+
+/* Orange buttons, white text (the base button rule has font-size .5em, which is far too small here) */
 body.settings-page .settingsBox input[type="submit"],
 body.settings-page .settingsBox #clear-btn {
-    background: var(--btn-bg) !important;
-    color: var(--btn-text) !important;
-    border: none;
-    border-radius: 6px;
-    padding: .55rem 1.1rem;
-    font-weight: 600;
-    cursor: pointer;
+    background-color: rgb(226, 100, 17);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 8px 22px;
+    margin: 10px 0 0;
 }
 body.settings-page .settingsBox input[type="submit"]:hover,
-body.settings-page .settingsBox #clear-btn:hover { background: var(--btn-hover) !important; }
-body.settings-page .settingsBox input[type="submit"]:disabled { opacity: .6; cursor: wait; }
-/* Show / Hide buttons */
-body.settings-page .togglePasswordFilter { background: #333 !important; color: #fff !important; border: 1px solid #666; border-radius: 4px; cursor: pointer; }
+body.settings-page .settingsBox #clear-btn:hover {
+    background-color: rgb(240, 120, 35);
+}
+body.settings-page .settingsBox input[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 900px) {
+    body.settings-page .userDetails,
+    body.settings-page .settingsBox { width: 80%; }
+}
+@media (max-width: 600px) {
+    body.settings-page .content { margin-left: 3%; margin-right: 3%; }
+    body.settings-page .userDetails,
+    body.settings-page .settingsBox { width: 90%; min-width: 0; }
+}
