@@ -1,4 +1,3 @@
-// ===== NEW: backend address (change to your Render URL when deployed) =====
 const API_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
     ? "http://127.0.0.1:8000"
     : "https://bangboost.onrender.com";
@@ -42,6 +41,8 @@ function isLoggedin() {
         display_Username.textContent = '';
         display_LoggedOut.style.display = 'inherit';
         display_LoggedIn.style.display = 'none';
+
+        if (location.pathname.endsWith("settings.html")) location.replace("index.html");
     }
 }
 isLoggedin();
