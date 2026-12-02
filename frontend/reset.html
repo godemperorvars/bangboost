@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
+        <link rel="stylesheet" href="./css/style.css"/>
+        <title>Reset Password | BangBoost</title>
+    </head>
+    <body class="settings-page">
+        <nav>
+            <a href="index.html"><h1>BangBoost</h1></a>
+        </nav>
+        <div class="content">
+            <div id="settingsWindow">
+                <h2>Reset Password</h2>
+
+                <p id="reset-status"></p>
+
+                <form class="settingsBox" id="reset-form" onsubmit="resetPassword(event)" style="display:none">
+                    <section class="align-left">
+                        <label for="r-new">New password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="r-new" placeholder="New password" minlength="6" required>
+                            <button type="button" class="togglePasswordFilter" id="r-new-toggle" onclick="togglePw('r-new', 'r-new-toggle')">Show</button>
+                        </section>
+                        <label for="r-confirm">Confirm new password</label>
+                        <section class="stretch-full">
+                            <input type="password" id="r-confirm" placeholder="Confirm new password" minlength="6" required>
+                            <button type="button" class="togglePasswordFilter" id="r-confirm-toggle" onclick="togglePw('r-confirm', 'r-confirm-toggle')">Show</button>
+                        </section>
+                    </section>
+                    <p id="r-message"></p>
+                    <input type="submit" id="r-submit" value="Set new password">
+                </form>
+
+                <p><a href="index.html" id="back-link">Back to BangBoost</a></p>
+            </div>
+        </div>
+        <footer>
+            BangBoost, a project by <span>The Autobots</span>, 2026
+        </footer>
+        <script>
+            const API_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
+                ? "http://127.0.0.1:8000"
+                : "https://bangboost.onrender.com";
+
+            // Supabase puts the temporary token in the part of the address after "#".
+            const params = new URLSearchParams(location.hash.slice(1));
+            const query = new URLSearchParams(location.search);
+            const token = params.get("access_token");
+            const linkType = params.get("type");
+            const linkError = params.get("error_description") || query.get("error_description");
+            // Remove it from the address bar so it isn't left in history or bookmarks.
+            history.replaceState(null, "", location.pathname);
+
+            const status = document.getElementById("reset-status");
+            const form = document.getElementById("reset-form");
+
+            if (token && linkType === "recovery") {
+                status.textContent = "Choose a new password for your account.";
+                form.style.display = "block";
+            } else {
+                status.textContent = linkError
+                    ? `${linkError.replace(/\+/g, " ")}. Request a new reset link from the log in window.`
+                    : "This reset link is invalid or has expired. Request a new one from the log in window.";
+            }
+
+            function togglePw(field, btn) {
+                const input = document.getElementById(field);
+                input.type = input.type === "password" ? "text" : "password";
+                document.getElementById(btn).textContent = input.type === "password" ? "Show" : "Hide";
+            }
+
+            async function resetPassword(event) {
+                event.preventDefault();
+                const pw = document.getElementById("r-new").value;
+                const confirmPw = document.getElementById("r-confirm").value;
+                const msg = document.getElementById("r-message");
+                const btn = document.getElementById("r-submit");
+
+                if (pw !== confirmPw) {
+                    msg.textContent = "Passwords do not match.";
+                    return;
+                }
+                btn.disabled = true;
+                msg.textContent = "Saving...";
+                try {
+                    const res = await fetch(`${API_URL}/password/reset`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ new_password: pw }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(res.status === 401
+                            ? "This reset link has expired. Request a new one."
+                            : (data.detail || "Something went wrong"));
+                    }
+                    form.style.display = "none";
+                    status.textContent = data.message;
+                    document.getElementById("back-link").textContent = "Go to BangBoost and log in";
+                } catch (err) {
+                    msg.textContent = err.message;
+                    btn.disabled = false;
+                }
+            }
+        </script>
+    </body>
+</html>

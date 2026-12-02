@@ -13,6 +13,12 @@ load_dotenv(Path(__file__).parent / ".env")
 
 router = APIRouter()
 
+# Where the emailed reset link sends the user. Must also be listed under
+# Supabase -> Authentication -> URL Configuration -> Redirect URLs.
+RESET_REDIRECT_URL = os.environ.get(
+    "RESET_REDIRECT_URL", "https://godemperorvars.github.io/bangboost/reset.html"
+)
+
 
 def new_client():
     # New client per request, so one user's session never leaks into another's.
@@ -96,6 +102,47 @@ def login(body: LoginRequest):
 def display_name(user):
     meta = user.user_metadata or {}
     return meta.get("username") or (user.email or "").split("@")[0]
+
+# ============================================================
+# Forgot password
+# ============================================================
+
+class ForgotRequest(BaseModel):
+    email: str
+
+
+class ResetRequest(BaseModel):
+    new_password: str
+
+
+@router.post("/password/forgot")
+def forgot_password(body: ForgotRequest):
+    email = body.email.strip().lower()
+    if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(status_code=400, detail="Enter a valid email address.")
+    try:
+        new_client().auth.reset_password_for_email(email, {"redirect_to": RESET_REDIRECT_URL})
+    except AuthApiError as e:
+        if getattr(e, "status", None) == 429:
+            raise HTTPException(status_code=429, detail="Too many requests. Try again in a few minutes.")
+        logging.warning("reset email failed: %s", e.message)   # don't reveal whether the account exists
+    except Exception as e:
+        logging.warning("reset email failed: %s", type(e).__name__)
+    # same answer whether or not the email has an account
+    return {"message": "If an account exists for that email, a reset link has been sent."}
+
+
+@router.post("/password/reset")
+def reset_password(body: ResetRequest, user=Depends(get_current_user)):
+    """Called from reset.html with the temporary token from the emailed link (no old password needed)."""
+    if not 6 <= len(body.new_password) <= 200:
+        raise HTTPException(status_code=400, detail="Password must be 6-200 characters.")
+    try:
+        admin.auth.admin.update_user_by_id(user.id, {"password": body.new_password})
+    except AuthApiError as e:
+        raise HTTPException(status_code=400, detail=e.message)
+    return {"message": "Password updated. You can log in now."}
+
 
 # ============================================================
 # Account details (settings page)

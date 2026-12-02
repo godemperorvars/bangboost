@@ -83,8 +83,14 @@ function hideAgentList() {
     if (form) form.style.display = 'none';
 }
 
+function hideForgot() {
+    const form = document.getElementById("popup-forgot");
+    if (form) form.style.display = 'none';
+}
+
 function closePopup() {
-    hideAgentList();   // safe on pages that have no agent list (e.g. index.html)
+    hideAgentList();
+    hideForgot();   // safe on pages that have no agent list (e.g. index.html)
     document.getElementById("popup-overlay").style.display = 'none';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
@@ -276,6 +282,7 @@ async function openAgentList() {
     document.getElementById("popup-overlay").style.display = 'flex';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
+    hideForgot();
     form.style.display = 'flex';
 
     document.getElementById("al-update").value = "Save list";
@@ -367,6 +374,7 @@ function openSignup() {
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'inline';
     hideAgentList();
+    hideForgot();
 }
 
 function openLogin() {
@@ -375,6 +383,34 @@ function openLogin() {
     document.getElementById("popup-login").style.display = 'inline';
     document.getElementById("popup-signup").style.display = 'none';
     hideAgentList();
+    hideForgot();
+}
+
+function openForgot(event) {
+    if (event) event.preventDefault();   // the link is href="#"
+    document.getElementById("popup-overlay").style.display = 'flex';
+    document.getElementById("popup-login").style.display = 'none';
+    document.getElementById("popup-signup").style.display = 'none';
+    hideAgentList();
+    document.getElementById("popup-forgot").style.display = 'inline';
+    document.getElementById("forgot-message").textContent = "";
+    document.getElementById("f-email").value = document.getElementById("l-email").value;   // carry over what they typed
+}
+
+async function forgotPassword(event) {
+    event.preventDefault();
+    const email = document.getElementById("f-email").value.trim();
+
+    setLoading("f-submit", true, "Sending...", "Send reset link");
+    showMessage("forgot-message", "Sending...");
+    try {
+        const data = await postJSON("/password/forgot", { email });
+        showMessage("forgot-message", data.message);
+    } catch (err) {
+        showMessage("forgot-message", err.message);
+    } finally {
+        setLoading("f-submit", false, "", "Send reset link");
+    }
 }
 
 function setLoading(buttonId, isLoading, loadingText, normalText) {
