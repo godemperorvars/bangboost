@@ -24,7 +24,8 @@ async function postJSON(path, body) {
 
 // ===== YOUR EXISTING CODE (unchanged) =====
 function isLoggedin() {
-    document.getElementById("logout").style.display = 'none';
+    const menu = document.getElementById("dropdownMenu");
+    if (menu) menu.style.display = 'none';   // the whole account menu (settings + log out) starts closed
 
     const display_LoggedIn = document.getElementById("user-container");
     const display_LoggedOut = document.getElementById("btn-container");
@@ -54,7 +55,7 @@ function logout() {
 }
 
 function showDropdown() {
-    const userOptions = document.getElementById("logout");
+    const userOptions = document.getElementById("dropdownMenu");
     const dropdownIcon = document.getElementById("dropdownIcon");
 
     if (userOptions.style.display === 'none') {
@@ -425,6 +426,76 @@ async function login(event) {
     }
 }
 
+// ===== Settings page: show account details, edit them =====
+async function loadSettings() {
+    const un = document.getElementById("user-un");
+    if (!un || !sessionStorage.getItem("access_token")) return;   // not the settings page
+    un.textContent = sessionStorage.getItem("current_user") || "Loading...";   // instant, then confirmed by the server
+    try {
+        const me = await apiFetch("/me");
+        if (!me) return;
+        un.textContent = me.username;
+        document.getElementById("user-email").textContent = me.email;
+        document.getElementById("user-pw").textContent = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
+    } catch (err) {
+        un.textContent = err.message;
+    }
+}
+
+function openEdit() {
+    document.getElementById("editInfo").style.display = 'block';
+    document.getElementById("change-msg").style.display = 'none';
+    document.getElementById("edit-message").textContent = "";
+}
+
+async function updateInfo(event) {
+    event.preventDefault();
+
+    const username = document.getElementById("c-username").value.trim();
+    const email = document.getElementById("c-email").value.trim();
+    const current = document.getElementById("c-password-old").value;
+    const newPw = document.getElementById("c-password-new").value;
+    const confirm = document.getElementById("c-password-new-confirm").value;
+
+    if (!username && !email && !newPw) {
+        showMessage("edit-message", "Fill in at least one thing to change.");
+        return;
+    }
+    if (!current) {
+        showMessage("edit-message", "Enter your current password to save changes.");
+        return;
+    }
+    if (newPw && newPw !== confirm) {
+        showMessage("edit-message", "New passwords do not match.");
+        return;
+    }
+
+    const body = { current_password: current };
+    if (username) body.username = username;
+    if (email) body.email = email;
+    if (newPw) body.new_password = newPw;
+
+    const btn = document.getElementById("c-submit");
+    btn.disabled = true;
+    showMessage("edit-message", "Saving...");
+    try {
+        const data = await apiFetch("/account", { method: "PATCH", body: JSON.stringify(body) });
+        if (!data) return;
+        sessionStorage.setItem("current_user", data.username);
+        isLoggedin();
+        loadSettings();
+        ["c-username", "c-email", "c-password-old", "c-password-new", "c-password-new-confirm"]
+            .forEach((id) => { document.getElementById(id).value = ""; });
+        document.getElementById("edit-message").textContent = "";
+        document.getElementById("editInfo").style.display = 'none';
+        document.getElementById("change-msg").style.display = 'block';
+    } catch (err) {
+        showMessage("edit-message", err.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
 // Calls a backend route; sends the login token only when there is one
 async function apiFetch(path, options = {}) {
     const token = sessionStorage.getItem("access_token");
@@ -580,3 +651,4 @@ async function importFromHoyolab() {
 }
 
 loadHistory();
+loadSettings();
