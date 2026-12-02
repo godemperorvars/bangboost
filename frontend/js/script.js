@@ -444,7 +444,7 @@ async function signup(event) {
         return;
     }
 
-    const problems = passwordProblems(password);
+    const problems = validatePassword(password);
     if (problems.length > 0) {
         showMessage("signup-message", problems.join(" "));
         return;   // stop here: the backend is never called
