@@ -12,7 +12,7 @@
             <div id="user-container">
                 <button id="currUser" onclick="showDropdown()">USERNAME</button>
                 <section id="dropdownMenu">
-                    <button id="settings" onclick="window.location.href='settings.html'"><i id="dropdownIcon" class="material-icons">settings</i> User setttings</button>
+                    <button id="settings" onclick="window.location.href='settings.html'"><i id="dropdownIcon" class="material-icons">settings</i> User settings</button>
                     <button id="logout" onclick="logout()"><i id="dropdownIcon" class="material-icons">exit_to_app</i> Log out</button>
                 </section>
             </div>
@@ -21,43 +21,70 @@
         <div class="content">
             <div id="settingsWindow">
                 <h2>User Settings</h2>
-                <p class="userDetails">
-                    Username: <span id="user-un">TEST</span><br/>
-                    Email: <span id="user-email">TEST</span><br/>
-                    Password: <span id="user-pw">TEST</span><br/>
-                    <button type="button" class="openEdit" onclick="openEdit()">Edit details</button>
-                    <h3 id="change-msg">Details changed successfully</h3>
-                </p>
-                <form id="editInfo" onsubmit="updateInfo(event)">
-                    <h3>Edit User Settings</h3>
-                    <section class="align-left">
-                        <label for="c-username">Change username</label>
-                        <section class="stretch-full">
-                            <input type="text" id="c-username" placeholder="New username">
+                <div class="userDetails">
+                    Username: <span id="user-un">Loading...</span><br/>
+                    Email: <span id="user-email">Loading...</span><br/>
+                    Password: <span id="user-pw">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span><br/>
+                    <button type="button" class="openEdit" onclick="openEdit('editUsername')">Edit username</button>
+                    <button type="button" class="openEdit" onclick="openEdit('editEmail')">Edit email</button>
+                    <button type="button" class="openEdit" onclick="openEdit('editPassword')">Change password</button>
+                    <h3 id="change-msg" style="display:none">Details changed successfully</h3>
+                </div>
+
+                <!-- Wrapper keeps your existing #editInfo styling; only one form shows at a time -->
+                <div id="editInfo" style="display:none">
+                    <form id="editUsername" class="edit-panel" style="display:none" onsubmit="updateUsername(event)">
+                        <h3>Edit username</h3>
+                        <section class="align-left">
+                            <label for="c-username">New username</label>
+                            <section class="stretch-full">
+                                <input type="text" id="c-username" placeholder="New username" required>
+                            </section>
+                            <label for="c-un-password">Current password</label>
+                            <section class="stretch-full">
+                                <input type="password" id="c-un-password" placeholder="Current password" required>
+                                <button type="button" class="togglePasswordFilter" id="c-unp-toggle" onclick="togglePasswordDisplay('c-un-password', 'c-unp-toggle')">Show</button>
+                            </section>
                         </section>
-                        <label for="c-email">Change email</label>
-                        <section class="stretch-full">
-                            <input type="email" id="c-email" placeholder="New email">
+                        <p id="edit-un-message"></p>
+                        <input type="submit" id="c-un-submit" value="Update username"><br/>
+                    </form>
+
+                    <form id="editEmail" class="edit-panel" style="display:none" onsubmit="updateEmail(event)">
+                        <h3>Edit email</h3>
+                        <section class="align-left">
+                            <label for="c-email">New email</label>
+                            <section class="stretch-full">
+                                <input type="email" id="c-email" placeholder="New email" required>
+                            </section>
+                            <label for="c-em-password">Current password</label>
+                            <section class="stretch-full">
+                                <input type="password" id="c-em-password" placeholder="Current password" required>
+                                <button type="button" class="togglePasswordFilter" id="c-emp-toggle" onclick="togglePasswordDisplay('c-em-password', 'c-emp-toggle')">Show</button>
+                            </section>
                         </section>
-                        <label for="c-password-old">Current password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-old" placeholder="Current password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwo-toggle" onclick="togglePasswordDisplay('c-password-old', 'c-pwo-toggle')">Show</button>
+                        <p id="edit-em-message"></p>
+                        <input type="submit" id="c-em-submit" value="Update email"><br/>
+                    </form>
+
+                    <form id="editPassword" class="edit-panel" style="display:none" onsubmit="updatePassword(event)">
+                        <h3>Change password</h3>
+                        <section class="align-left">
+                            <label for="c-password-old">Current password</label>
+                            <section class="stretch-full">
+                                <input type="password" id="c-password-old" placeholder="Current password" required>
+                                <button type="button" class="togglePasswordFilter" id="c-pwo-toggle" onclick="togglePasswordDisplay('c-password-old', 'c-pwo-toggle')">Show</button>
+                            </section>
+                            <label for="c-password-new">New password</label>
+                            <section class="stretch-full">
+                                <input type="password" id="c-password-new" placeholder="New password" required>
+                                <button type="button" class="togglePasswordFilter" id="c-pwn-toggle" onclick="togglePasswordDisplay('c-password-new', 'c-pwn-toggle')">Show</button>
+                            </section>
                         </section>
-                        <label for="c-password-new">New password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-new" placeholder="New password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwn-toggle" onclick="togglePasswordDisplay('c-password-new', 'c-pwn-toggle')">Show</button>
-                        </section>
-                        <label for="c-password-new-confirm">Confirm new password</label>
-                        <section class="stretch-full">
-                            <input type="password" id="c-password-new-confirm" placeholder="Confirm new password">
-                            <button type="button" class="togglePasswordFilter" id="c-pwcn-toggle" onclick="togglePasswordDisplay('c-password-new-confirm', 'c-pwnc-toggle')">Show</button>
-                        </section>
-                    </section>
-                    <p id="edit-message"></p>
-                    <input type="submit" id="c-submit" value="Update info"><br/>
-                </form>
+                        <p id="edit-pw-message"></p>
+                        <input type="submit" id="c-pw-submit" value="Change password"><br/>
+                    </form>
+                </div>
             </div>
         </div>
         <footer>

@@ -11,11 +11,7 @@ load_dotenv(Path(__file__).parent / ".env")
 
 router = APIRouter()
 
-# log in
-# res = supabase.auth.sign_in_with_password({
-#     "email": "example@gmail.com",
-#     "password": "strong-password",
-# })
+
 def new_client():
     # New client per request, so one user's session never leaks into another's.
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
@@ -39,6 +35,13 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+def verify_password(user, password: str):
+    """Re-checks the user's current password. Uses 400, not 401, because the frontend
+    logs the user out on any 401."""
+    try:
+        new_client().auth.sign_in_with_password({"email": user.email, "password": password})
+    except AuthApiError:
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
 
 @router.post("/signup")
 def signup(body: SignupRequest):
@@ -100,12 +103,12 @@ class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
 
-
 @router.put("/account/username")
 def change_username(body: ChangeUsernameRequest, user=Depends(get_current_user)):
     username = body.username.strip()
     if not 3 <= len(username) <= 30:
         raise HTTPException(status_code=400, detail="Username must be 3-30 characters.")
+    verify_password(user, body.current_password)
     try:
         admin.auth.admin.update_user_by_id(
             user.id, {"user_metadata": {"username": username}}
@@ -115,19 +118,25 @@ def change_username(body: ChangeUsernameRequest, user=Depends(get_current_user))
     return {"message": "Username updated.", "username": username}
 
 
+@router.put("/account/email")
+def change_email(body: ChangeEmailRequest, user=Depends(get_current_user)):
+    email = body.email.strip().lower()
+    if "@" not in email or len(email) > 254:
+        raise HTTPException(status_code=400, detail="Enter a valid email address.")
+    verify_password(user, body.current_password)
+    try:
+        # email_confirm=True applies the change right away, with no confirmation link
+        admin.auth.admin.update_user_by_id(user.id, {"email": email, "email_confirm": True})
+    except AuthApiError as e:
+        raise HTTPException(status_code=400, detail=e.message)
+    return {"message": "Email updated.", "email": email}
+
+
 @router.put("/account/password")
 def change_password(body: ChangePasswordRequest, user=Depends(get_current_user)):
     if body.new_password == body.current_password:
         raise HTTPException(status_code=400, detail="New password must be different.")
-
-    # Re-check the current password so a stolen token alone can't change it.
-    try:
-        new_client().auth.sign_in_with_password(
-            {"email": user.email, "password": body.current_password}
-        )
-    except AuthApiError:
-        raise HTTPException(status_code=401, detail="Current password is incorrect.")
-
+    verify_password(user, body.current_password)
     try:
         admin.auth.admin.update_user_by_id(user.id, {"password": body.new_password})
     except AuthApiError as e:
