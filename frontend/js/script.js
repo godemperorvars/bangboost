@@ -375,6 +375,12 @@ function openLogin() {
     hideAgentList();
 }
 
+function setLoading(buttonId, isLoading, loadingText, normalText) {
+    const btn = document.getElementById(buttonId);
+    btn.disabled = isLoading;          // also blocks double-submits
+    btn.value = isLoading ? loadingText : normalText;
+}
+
 async function signup(event) {
     event.preventDefault(); // stop the form from reloading the page
 
@@ -390,6 +396,9 @@ async function signup(event) {
         return;
     }
 
+    setLoading("s-submit", true, "Signing up...", "Sign Up");
+    showMessage("signup-message", "Creating your account...");
+
     try {
         const data = await postJSON("/signup", { email, username, password });
         if (data.logged_in) {
@@ -398,12 +407,15 @@ async function signup(event) {
             sessionStorage.setItem("current_user", data.username || username);
             isLoggedin();
             loadHistory();   // refresh the chat for the new account
+            showMessage("signup-message", "");
             closePopup();
         } else {
             showMessage("signup-message", data.message);
         }
     } catch (err) {
         showMessage("signup-message", err.message);
+    } finally {
+        setLoading("s-submit", false, "", "Sign Up");
     }
 }
 
@@ -413,6 +425,9 @@ async function login(event) {
     const email = document.getElementById("l-email").value;
     const password = document.getElementById("l-password").value;
 
+    setLoading("l-submit", true, "Logging in...", "Log in");
+    showMessage("login-message", "Logging in, please wait...");
+
     try {
         const data = await postJSON("/login", { email, password });
         sessionStorage.setItem("access_token", data.access_token);
@@ -420,9 +435,12 @@ async function login(event) {
         sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
         isLoggedin();    // swap the buttons for the account button
         loadHistory();   // refresh the chat: swap the guest conversation for the account's saved one
+        showMessage("login-message", "");
         closePopup();
     } catch (err) {
         showMessage("login-message", err.message);
+    } finally {
+        setLoading("l-submit", false, "", "Log in");
     }
 }
 
