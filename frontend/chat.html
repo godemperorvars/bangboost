@@ -77,9 +77,23 @@
                     <p id="agentGridEmpty">No agents match your search.</p>
                     <details id="hoyolab-import">
                         <summary>Import from HoYoLAB</summary>
+                        <ol class="hoyolab-steps">
+                            <li>In your browser, open the HoYoLAB website (<a href="https://www.hoyolab.com" target="_blank" rel="noopener noreferrer">https://www.hoyolab.com</a>).</li>
+                            <li>Log in using your HoYoverse account (skip if already logged in).</li>
+                            <li>On the homepage of the website, open your browser's DevTools. Use the shortcut <b>Ctrl + Shift + I</b> or <b>F12</b>, which most modern browsers, including Chrome and Firefox, use.</li>
+                            <li>Look for the website's cookies.
+                                <ul>
+                                    <li>Firefox: select the <b>Storage</b> tab on the top bar and expand <b>Cookies</b> in the sidebar. Select the site URL under Cookies (https://www.hoyolab.com). In summary: Storage &gt; Cookies &gt; https://www.hoyolab.com.</li>
+                                    <li>Chrome: select the <b>Application</b> tab, then Storage &gt; Cookies &gt; https://www.hoyolab.com.</li>
+                                </ul>
+                            </li>
+                            <li>From the table, copy the <b>Value</b> for <b>ltoken_v2</b> and <b>ltuid_v2</b>.</li>
+                            <li>Paste the values in the matching boxes below to import your battle record.</li>
+                        </ol>
                         <input type="text" id="h-ltuid" placeholder="ltuid_v2" autocomplete="off">
                         <input type="password" id="h-ltoken" placeholder="ltoken_v2" autocomplete="off">
                         <button type="button" id="h-import" onclick="importFromHoyolab()">Import</button>
+                        <p class="hoyolab-disclaimer">BangBoost does not save your ltoken_v2 or ltuid_v2. It only uses them to extract your owned agent info.</p>
                     </details>
                     <div class="agent-footer">
                         <p id="agentlist-hint"></p>
