@@ -442,12 +442,21 @@ async function apiFetch(path, options = {}) {
     return data;
 }
 
-// textContent (not innerHTML), so AI text can never inject HTML into the page
+// Bot replies are Markdown. marked turns it into HTML, DOMPurify strips anything unsafe
+// (scripts, event handlers), so AI text still can't inject code into the page.
+function setMessageText(p, role, text) {
+    if (role !== "user" && window.marked && window.DOMPurify) {
+        p.innerHTML = DOMPurify.sanitize(marked.parse(text, { breaks: true }));
+    } else {
+        p.textContent = text;   // user text and fallback: always plain text
+    }
+}
+
 function addMessage(role, text) {
     const history = document.getElementById("history");
-    const p = document.createElement("p");
+    const p = document.createElement("div");
     p.className = role === "user" ? "msg_user" : "msg_bot";
-    p.textContent = text;
+    setMessageText(p, role, text);
     history.appendChild(p);
     history.scrollTop = history.scrollHeight;
     return p;
@@ -508,7 +517,7 @@ async function sendMsg(event) {
         });
 
         if (data) {
-            pending.textContent = data.answer;
+            setMessageText(pending, "assistant", data.answer);
             if (!loggedIn) {
                 guestHistory.push(
                     { role: "user", content: question },
