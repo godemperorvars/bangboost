@@ -24,19 +24,14 @@ async function postJSON(path, body) {
 }
 
 // ===== YOUR EXISTING CODE (unchanged) =====
-function getCurrPage() {
-    let url = window.location.href.split('/');
-    return url[url.length-1];
-}
-
 function isLoggedin() {
-    document.getElementById("dropdownMenu").style.display = 'none';
+    document.getElementById("logout").style.display = 'none';
 
     const display_LoggedIn = document.getElementById("user-container");
     const display_LoggedOut = document.getElementById("btn-container");
     const display_Username = document.getElementById("currUser");
     const username = sessionStorage.getItem("current_user");
-    
+
     if (username != null) {
         display_Username.innerHTML = `<i class="material-icons">person</i> <span id="currUserName"></span> <i id="dropdownIcon" class="material-icons">arrow_drop_down</i>`;
         document.getElementById("currUserName").textContent = username;
@@ -47,8 +42,6 @@ function isLoggedin() {
         display_Username.textContent = '';
         display_LoggedOut.style.display = 'inherit';
         display_LoggedIn.style.display = 'none';
-
-        if (getCurrPage() == ('settings.html' || 'settings')) location.replace("/");
     }
 }
 isLoggedin();
@@ -60,7 +53,7 @@ function logout() {
 }
 
 function showDropdown() {
-    const userOptions = document.getElementById("dropdownMenu");
+    const userOptions = document.getElementById("logout");
     const dropdownIcon = document.getElementById("dropdownIcon");
 
     if (userOptions.style.display === 'none') {
@@ -75,10 +68,10 @@ function showDropdown() {
 
 function togglePasswordDisplay(field, self) {
     event.preventDefault(); // Prevents page refresh on click
-    
+
     let fieldObj = document.getElementById(field);
     let selfObj = document.getElementById(self);
-    
+
     fieldObj.type = fieldObj.type === 'password' ? 'text' : 'password';
     selfObj.textContent = fieldObj.type === 'password' ? 'Show' : 'Hide';
 }
@@ -89,16 +82,40 @@ function hideAgentList() {
 }
 
 function closePopup() {
-    hideAgentList();
+    hideAgentList();   // safe on pages that have no agent list (e.g. index.html)
     document.getElementById("popup-overlay").style.display = 'none';
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'none';
-    document.getElementById("popup-agentList").style.display = 'none';
 }
 
 function agentCheckboxes() {
     return document.querySelectorAll('#popup-agentList input[type="checkbox"]');
 }
+
+// ===== NEW: guest roster, kept on this device only (never sent to the database) =====
+const GUEST_ROSTER_KEY = "guest_roster";
+
+function getGuestRoster() {
+    try {
+        const raw = localStorage.getItem(GUEST_ROSTER_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter((n) => typeof n === "string") : [];
+    } catch (e) {
+        return [];   // storage blocked or corrupted: act like nothing was saved
+    }
+}
+
+function setGuestRoster(names) {
+    try {
+        localStorage.setItem(GUEST_ROSTER_KEY, JSON.stringify(names));
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// Level/mindscape found by a HoYoLAB import, held here until the user presses Save
+let importedDetails = {};
 
 const AGENTS = [["Alexandrina Sebastiane", "S", "Electric", "Support"], ["Anby Demara", "A", "Electric", "Stun"], ["Anton Ivanov", "A", "Electric", "Attack"], ["Ben Bigger", "A", "Fire", "Defense"], ["Billy Kid", "A", "Physical", "Attack"], ["Corin Wickes", "A", "Physical", "Attack"], ["Ellen Joe", "S", "Ice", "Attack"], ["Grace Howard", "S", "Electric", "Anomaly"], ["Koleda Belobog", "S", "Fire", "Stun"], ["Luciana de Montefio", "A", "Fire", "Support"], ["Nekomiya Mana", "S", "Physical", "Attack"], ["Nicole Demara", "A", "Ether", "Support"], ["Piper Wheel", "A", "Physical", "Anomaly"], ["Soldier 11", "S", "Fire", "Attack"], ["Soukaku", "A", "Ice", "Support"], ["Von Lycaon", "S", "Ice", "Stun"], ["Zhu Yuan", "S", "Ether", "Attack"], ["Qingyi", "S", "Electric", "Stun"], ["Jane Doe", "S", "Physical", "Anomaly"], ["Seth Lowell", "A", "Electric", "Defense"], ["Caesar King", "S", "Physical", "Defense"], ["Burnice White", "S", "Fire", "Anomaly"], ["Tsukishiro Yanagi", "S", "Electric", "Anomaly"], ["Lighter", "S", "Fire", "Stun"], ["Asaba Harumasa", "S", "Electric", "Attack"], ["Hoshimi Miyabi", "S", "Frost", "Anomaly"], ["Astra Yao", "S", "Ether", "Support"], ["Evelyn Chevalier", "S", "Fire", "Attack"], ["Pulchra Fellini", "A", "Physical", "Stun"], ["Soldier 0 - Anby", "S", "Electric", "Attack"], ["Trigger", "S", "Electric", "Stun"], ["Vivian Banshee", "S", "Ether", "Anomaly"], ["Hugo Vlad", "S", "Ice", "Attack"], ["Pan Yinhu", "A", "Physical", "Defense"], ["Yixuan", "S", "Auric Ink", "Rupture"], ["Ju Fufu", "S", "Fire", "Stun"], ["Ukinami Yuzuha", "S", "Physical", "Support"], ["Alice Thymefield", "S", "Physical", "Anomaly"], ["Seed", "S", "Electric", "Attack"], ["Orphie Magnusson & Magus", "S", "Fire", "Attack"], ["Komano Manato", "A", "Fire", "Rupture"], ["Lucia Elowen", "S", "Ether", "Support"], ["Yidhari Murphy", "S", "Ice", "Rupture"], ["Dialyn", "S", "Physical", "Stun"], ["Banyue", "S", "Fire", "Rupture"], ["Ye Shunguang", "S", "Honed Edge", "Attack"], ["Zhao", "S", "Ice", "Defense"], ["Sunna", "S", "Physical", "Support"], ["Aria", "S", "Ether", "Anomaly"], ["Nangong Yu", "S", "Ether", "Stun"], ["Cissia", "S", "Electric", "Attack"], ["Promeia", "S", "Ice", "Anomaly"], ["Starlight - Billy Kid", "S", "Physical", "Rupture"], ["Pyrois", "I", "Ether", "Attack"], ["Velina Airgid", "S", "Wind", "Anomaly"], ["Norma Hollowell", "S", "Fire", "Stun"], ["Remielle Dan", "S", "Lumiflux", "Anomaly"], ["Sigrid de L'Azur", "S", "Ice", "Attack"], ["Claret Flint", "S", "Electric", "Armorer"], ["Roxy Ifrita Pryce", "S", "Wind", "Stun"], ["Phoenix Reffaella", "S", "Fire", "Anomaly"], ["Severian Lowell", "S", "Wind", "Attack"]];
 
@@ -127,12 +144,10 @@ function agentInitials(name) {
 }
 
 function agentImageSources(name) {
-    // These Agent Icon files are the square character thumbnails used on the
-    // official Zenless Zone Zero character roster, mirrored by the ZZZ Wiki.
-    const fileName = `Agent ${name} Icon.png`;
+    const wiki = name.replace(/ /g, "_");
     return [
-        `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/${encodeURIComponent(fileName)}`,
-        // `./img/agents/${agentSlug(name)}.png`,
+        `./img/agents/${agentSlug(name)}.png`,
+        `https://zenless-zone-zero.fandom.com/wiki/Special:FilePath/Agent_${encodeURIComponent(wiki)}_Icon.png`,
     ];
 }
 
@@ -259,15 +274,29 @@ async function openAgentList() {
     document.getElementById("popup-signup").style.display = 'none';
     form.style.display = 'flex';
 
-    // guests: the save button becomes a login prompt
-    document.getElementById("al-update").value =
-        loggedIn ? "Save list" : "Log in to save roster";
+    document.getElementById("al-update").value = "Save list";
     document.getElementById("agentlist-message").textContent = "";
     document.getElementById("agentSearch").value = "";
+
+    const hint = document.getElementById("agentlist-hint");
+    if (hint) {
+        hint.textContent = loggedIn
+            ? ""
+            : "Saved on this device only. Log in to keep your roster on every device.";
+    }
+
+    // Always start from the SAVED roster, so ticks that were never saved can't carry over
+    importedDetails = {};
+    agentCheckboxes().forEach((cb) => { cb.checked = false; });
     filterAgents();
     updateAgentCount();
 
-    if (!loggedIn) return;
+    if (!loggedIn) {
+        const saved = new Set(getGuestRoster());
+        agentCheckboxes().forEach((cb) => { cb.checked = saved.has(cb.value); });
+        updateAgentCount();
+        return;
+    }
 
     // logged in: tick the agents they saved before
     try {
@@ -286,29 +315,41 @@ renderAgentGrid();
 
 async function updateList(event) {
     event.preventDefault();
-    console.log("breakpoint 1");
-    // guests: the button reads "Log in to save roster", so open the login form
-    if (!sessionStorage.getItem("access_token")) {
-        openLogin();
-        return;
-    }
-    console.log("breakpoint 2");
+
     const agents = [...new Set(
         Array.from(agentCheckboxes()).filter((cb) => cb.checked).map((cb) => cb.value)
     )];
-    if (agents.length === 0) {
-        showMessage("agentlist-message", "Pick at least one agent.");
+    const none = agents.length === 0;   // nothing ticked = the chatbot assumes every agent
+
+    // guests: keep the roster on this device only (nothing is sent to the server)
+    if (!sessionStorage.getItem("access_token")) {
+        if (setGuestRoster(agents)) {
+            showMessage("agentlist-message", none
+                ? "Saved. No agents selected, so I'll assume you own them all."
+                : `Saved ${agents.length} agents on this device.`);
+        } else {
+            showMessage("agentlist-message", "Couldn't save on this device. Is browser storage blocked?");
+        }
         return;
     }
+
+    // logged in: save to the account (plus level/mindscape if they came from a HoYoLAB import)
+    const details = {};
+    agents.forEach((n) => { if (importedDetails[n]) details[n] = importedDetails[n]; });
 
     const btn = document.getElementById("al-update");
     btn.disabled = true;
     try {
         const data = await apiFetch("/roster", {
             method: "PUT",
-            body: JSON.stringify({ agents }),
+            body: JSON.stringify({ agents, details }),
         });
-        if (data) showMessage("agentlist-message", `Saved ${data.saved} agents.`);
+        if (data) {
+            importedDetails = {};
+            showMessage("agentlist-message", none
+                ? "Saved. No agents selected, so I'll assume you own them all."
+                : `Saved ${data.saved} agents.`);
+        }
     } catch (err) {
         showMessage("agentlist-message", err.message);
     } finally {
@@ -318,31 +359,22 @@ async function updateList(event) {
 
 function openSignup() {
     document.getElementById("popup-overlay").style.display = 'flex';
-    
+
     document.getElementById("popup-login").style.display = 'none';
     document.getElementById("popup-signup").style.display = 'inline';
-    document.getElementById("popup-agentList").style.display = 'none';
-    
+    hideAgentList();
 }
 
 function openLogin() {
     document.getElementById("popup-overlay").style.display = 'flex';
-    
+
     document.getElementById("popup-login").style.display = 'inline';
     document.getElementById("popup-signup").style.display = 'none';
-    document.getElementById("popup-agentList").style.display = 'none';
-    
-    console.log('login opened');
-}
-
-function setLoading(buttonId, isLoading, loadingText, normalText) {
-    const btn = document.getElementById(buttonId);
-    btn.disabled = isLoading;          // also blocks double-submits
-    btn.value = isLoading ? loadingText : normalText;
+    hideAgentList();
 }
 
 async function signup(event) {
-    event.preventDefault();
+    event.preventDefault(); // stop the form from reloading the page
 
     document.getElementById("pw-warning").style.display = 'none';
 
@@ -356,9 +388,6 @@ async function signup(event) {
         return;
     }
 
-    setLoading("s-submit", true, "Signing up...", "Sign Up");
-    showMessage("signup-message", "Creating your account...");
-
     try {
         const data = await postJSON("/signup", { email, username, password });
         if (data.logged_in) {
@@ -366,16 +395,13 @@ async function signup(event) {
             sessionStorage.setItem("refresh_token", data.refresh_token);
             sessionStorage.setItem("current_user", data.username || username);
             isLoggedin();
-            loadHistory();
-            showMessage("signup-message", "");
+            loadHistory();   // refresh the chat for the new account
             closePopup();
         } else {
             showMessage("signup-message", data.message);
         }
     } catch (err) {
         showMessage("signup-message", err.message);
-    } finally {
-        setLoading("s-submit", false, "", "Sign Up");
     }
 }
 
@@ -385,64 +411,27 @@ async function login(event) {
     const email = document.getElementById("l-email").value;
     const password = document.getElementById("l-password").value;
 
-    setLoading("l-submit", true, "Logging in...", "Log in");
-    showMessage("login-message", "Logging in, please wait...");
-
     try {
         const data = await postJSON("/login", { email, password });
         sessionStorage.setItem("access_token", data.access_token);
         sessionStorage.setItem("refresh_token", data.refresh_token);
         sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
-        isLoggedin();
-        loadHistory();
-        showMessage("login-message", "");
-   // swap the buttons for the account button
+        isLoggedin();    // swap the buttons for the account button
+        loadHistory();   // refresh the chat: swap the guest conversation for the account's saved one
         closePopup();
     } catch (err) {
         showMessage("login-message", err.message);
-    } finally {
-        setLoading("l-submit", false, "", "Log in");
     }
 }
 
-async function updateInfo(event) {
-    event.preventDefault();
-
-    const username = document.getElementById("c-username").value;
-    const email = document.getElementById("c-email").value;
-    const passwordOld = document.getElementById("c-password-old").value;
-    const passwordNew = document.getElementById("c-password-new").value;
-    const confirm = document.getElementById("c-password-new-confirm").value;
-    
-    try {
-        const data = await postJSON("/login", { email, password });
-        sessionStorage.setItem("access_token", data.access_token);
-        sessionStorage.setItem("refresh_token", data.refresh_token);
-        sessionStorage.setItem("current_user", data.username || data.email.split("@")[0]);
-    } catch (err) {
-        showMessage("edit-message", err.message);
-    } finally {
-        document.getElementById("editInfo").style.display = 'none';
-        document.getElementById("change-msg").style.display = 'block';
-        setLoading("c-submit", false, "", "Update info");
-    }
-}
-
-function openEdit() {
-    document.getElementById("editInfo").style.display = 'block';
-    console.log("enabled user detail editing");
-}
-
-// Calls a backend route with the logged-in user's token
+// Calls a backend route; sends the login token only when there is one
 async function apiFetch(path, options = {}) {
-    const res = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${sessionStorage.getItem("access_token")}`,
-        },
-    });
-    if (res.status === 401) {   // expired or invalid login
+    const token = sessionStorage.getItem("access_token");
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+    if (res.status === 401 && token) {   // expired or invalid login
         logout();
         return null;
     }
@@ -464,36 +453,42 @@ function addMessage(role, text) {
     return p;
 }
 
+const GREETING = "Hi! Ask me for a team recommendation. Until you save a roster with the AGENTS button, I'll assume you own every agent.";
+
+let guestHistory = [];   // a guest's conversation: kept in memory only, never saved
+
 async function loadHistory() {
     const history = document.getElementById("history");
     if (!history) return;                       // not on the chat page
-    history.innerHTML = "";                     // remove the placeholder test messages
+    history.innerHTML = "";                     // remove the placeholder / previous messages
+    guestHistory = [];
 
     if (!sessionStorage.getItem("access_token")) {
-        addMessage("assistant", "Log in to start chatting.");
+        addMessage("assistant", GREETING);
         return;
     }
     try {
         const msgs = await apiFetch("/chat/history");
-        if (msgs) msgs.forEach((m) => addMessage(m.role, m.content));
+        if (!msgs) return;
+        if (msgs.length === 0) {
+            addMessage("assistant", GREETING);
+        } else {
+            msgs.forEach((m) => addMessage(m.role, m.content));
+        }
     } catch (err) {
         addMessage("assistant", err.message);
     }
-
 }
 
 async function sendMsg(event) {
     event.preventDefault();
 
-    if (!sessionStorage.getItem("access_token")) {
-        openLogin();
-        return;
-    }
-
     const input = document.getElementById("msgBox");
     const sendBtn = document.getElementById("send");
     const question = input.value.trim();
     if (!question) return;
+
+    const loggedIn = !!sessionStorage.getItem("access_token");
 
     addMessage("user", question);
     input.value = "";
@@ -501,11 +496,28 @@ async function sendMsg(event) {
     const pending = addMessage("assistant", "Thinking...");
 
     try {
+        const payload = { question };
+        if (!loggedIn) {
+            payload.history = guestHistory.slice(-10);   // the server stores nothing for guests
+            payload.roster = getGuestRoster();           // the SAVED roster, not whatever is ticked now
+        }
+
         const data = await apiFetch("/chat", {
             method: "POST",
-            body: JSON.stringify({ question }),
+            body: JSON.stringify(payload),
         });
-        pending.textContent = data ? data.answer : "";
+
+        if (data) {
+            pending.textContent = data.answer;
+            if (!loggedIn) {
+                guestHistory.push(
+                    { role: "user", content: question },
+                    { role: "assistant", content: data.answer }
+                );
+            }
+        } else {
+            pending.textContent = "";
+        }
     } catch (err) {
         pending.textContent = err.message;
     } finally {
@@ -514,9 +526,10 @@ async function sendMsg(event) {
     }
 }
 
+// Import is a PREVIEW: it ticks the boxes but saves nothing until "Save list" is pressed
 async function importFromHoyolab() {
     if (!sessionStorage.getItem("access_token")) {
-        openLogin();                       // guests need an account to save a roster
+        openLogin();                       // importing needs an account
         return;
     }
 
@@ -537,11 +550,12 @@ async function importFromHoyolab() {
             body: JSON.stringify({ ltuid_v2, ltoken_v2 }),
         });
         if (data) {
+            importedDetails = data.details;
             const owned = new Set(data.agents);
             agentCheckboxes().forEach((cb) => { cb.checked = owned.has(cb.value); });
             updateAgentCount();
 
-            let msg = `Imported ${data.imported} agents.`;
+            let msg = `Found ${data.imported} agents. Press "Save list" to keep them.`;
             if (data.unmatched.length) {
                 msg += ` Not recognised: ${data.unmatched.join(", ")}.`;
             }
